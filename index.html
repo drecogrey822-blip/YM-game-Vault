@@ -161,12 +161,13 @@
 
       <!-- Quick Game Switcher & Controls -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <nav class="hidden md:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-          <button onclick="navigateTo('hub')" data-nav="hub" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Library</button>
-          <button onclick="navigateTo('jeopardy')" data-nav="jeopardy" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Jeopardy</button>
-          <button onclick="navigateTo('wheel')" data-nav="wheel" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Spin Wheel</button>
-          <button onclick="navigateTo('unscramble')" data-nav="unscramble" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Unscramble</button>
-          <button onclick="navigateTo('boardrace')" data-nav="boardrace" class="nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Board Race</button>
+        <nav class="hidden lg:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <button onclick="navigateTo('hub')" data-nav="hub" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Library</button>
+          <button onclick="navigateTo('jeopardy')" data-nav="jeopardy" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Jeopardy</button>
+          <button onclick="navigateTo('wheel')" data-nav="wheel" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Spin Wheel</button>
+          <button onclick="navigateTo('unscramble')" data-nav="unscramble" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Unscramble</button>
+          <button onclick="navigateTo('boardrace')" data-nav="boardrace" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Board Race</button>
+          <button onclick="navigateTo('scavenger')" data-nav="scavenger" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Scavenger Hunt</button>
         </nav>
 
         <!-- Live Kahoot-Style Room / QR Join Button -->
@@ -201,9 +202,9 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Live Player Controller Overlay (Shown on phones/tabs when joined as a Player) -->
-  <div id="playerControllerView" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
+  <div id="playerControllerView" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between p-4 sm:p-8 overflow-y-auto">
     <!-- Top Player Status Header -->
-    <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5 shrink-0">
       <div class="flex items-center gap-2.5">
         <span id="playerCtrlColorDot" class="w-4 h-4 rounded-full ring-2 ring-white/30"></span>
         <div>
@@ -218,12 +219,12 @@
     </div>
 
     <!-- Center Dynamic Controller Stage -->
-    <div id="playerCtrlStage" class="my-auto py-6 flex flex-col items-center justify-center text-center space-y-6 max-w-md w-full mx-auto">
+    <div id="playerCtrlStage" class="my-auto py-4 flex flex-col items-center justify-center text-center space-y-5 max-w-xl w-full mx-auto">
       <!-- Populated dynamically based on host's current game & active question -->
     </div>
 
     <!-- Bottom Score Footer -->
-    <div class="border-t border-slate-800 pt-4 flex items-center justify-between text-xs text-slate-400">
+    <div class="border-t border-slate-800 pt-3.5 flex items-center justify-between text-xs text-slate-400 shrink-0">
       <span>Connected Live to Host</span>
       <span id="playerCtrlScore" class="font-display font-black text-base text-amber-400">0 pts</span>
     </div>
@@ -231,6 +232,29 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Global Main-Screen Live Buzzer Spotlight Banner (Visible across all views whenever a player buzzes in) -->
+    <div id="globalBuzzerSpotlight" class="hidden mb-6 rounded-2xl border-2 p-4 sm:p-5 bg-slate-900/95 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
+      <div class="flex items-center gap-3.5">
+        <div id="globalBuzzAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0 animate-bounce">
+          🔔
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ Live Buzzer Winner</span>
+            <span id="globalBuzzQueueText" class="text-xs font-semibold text-slate-400"></span>
+          </div>
+          <h3 id="globalBuzzHeadline" class="text-xl sm:text-2xl font-display font-black text-white mt-0.5">
+            Player (Team 1) Buzzed In!
+          </h3>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center">
+        <button type="button" onclick="clearJeopardyBuzzer()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 transition-all">
+          🔓 Unlock / Clear Buzzer
+        </button>
+      </div>
+    </div>
 
     <!-- ========================================================= -->
     <!-- VIEW 1: MAIN HUB / GAME LIBRARY                           -->
@@ -247,7 +271,7 @@
             Ready to Play? Pick Your Challenge.
           </h1>
           <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Host any game on the big screen and let friends scan a <strong>QR Code</strong> or enter a <strong>6-digit Room PIN</strong> on their phones to buzz in, answer trivia, and spin!
+            Host any game on the big screen and let friends scan a <strong>QR Code</strong> or enter a <strong>6-digit Room PIN</strong> on their phones to buzz in, hunt words, and spin!
           </p>
           <div class="pt-2 flex flex-wrap items-center gap-3">
             <button onclick="hostNewLiveRoom()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-sm shadow-lg shadow-fuchsia-600/30 transition-all">
@@ -391,6 +415,34 @@
           </button>
         </div>
 
+        <!-- Game 5: Scavenger Hunt -->
+        <div class="arcade-card rounded-2xl p-6 flex flex-col justify-between group">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-3xl shadow-inner">
+                🔍
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-xs font-bold border border-cyan-500/25">
+                Passage & Word Hunt
+              </span>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-white group-hover:text-cyan-300 transition-colors">Scavenger Hunt</h3>
+              <p class="text-slate-400 text-sm mt-1.5 leading-relaxed">
+                Input a custom paragraph and target words. Teams hunt for hidden keywords in the text with live per-team word counters!
+              </p>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              <span>Words Found: <strong id="hub-scavenger-found" class="text-cyan-400 font-bold">0</strong></span>
+              <span>Custom Paragraph • Team Tally</span>
+            </div>
+          </div>
+          <button onclick="navigateTo('scavenger')" class="mt-6 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all">
+            <span>Play Scavenger Hunt</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+
         <!-- Custom Saved Games will be dynamically injected here -->
       </div>
     </section>
@@ -399,6 +451,29 @@
     <!-- VIEW 2: JEOPARDY GAME                                     -->
     <!-- ========================================================= -->
     <section id="view-jeopardy" class="hidden space-y-6 animate-pop">
+      <!-- Live Buzzer Spotlight Banner on Main Screen -->
+      <div id="jeopardyBuzzerSpotlight" class="hidden rounded-2xl border-2 p-4 sm:p-5 bg-slate-900/95 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
+        <div class="flex items-center gap-3.5">
+          <div id="jpBuzzAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0 animate-bounce">
+            🔔
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ First Buzz-In!</span>
+              <span id="jpBuzzQueueText" class="text-xs font-semibold text-slate-400"></span>
+            </div>
+            <h3 id="jpBuzzHeadline" class="text-xl sm:text-2xl font-display font-black text-white mt-0.5">
+              Player (Team 1) Buzzed In!
+            </h3>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button type="button" onclick="clearJeopardyBuzzer()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 transition-all">
+            🔓 Unlock / Clear Buzzer
+          </button>
+        </div>
+      </div>
+
       <!-- Top Control & Scoreboard Header -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
         <div>
@@ -731,6 +806,113 @@
       </div>
     </section>
 
+    <!-- ========================================================= -->
+    <!-- VIEW 6: SCAVENGER HUNT (PARAGRAPH KEYWORD FINDER)         -->
+    <!-- ========================================================= -->
+    <section id="view-scavenger" class="hidden space-y-6 animate-pop">
+      <!-- Top Control & Header -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-2xl">🔍</span>
+            <h2 id="scavHuntTitleDisplay" class="text-2xl font-black text-white tracking-tight">SCAVENGER HUNT</h2>
+            <span id="scavProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">0 Target Words</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Tap hidden target words in the passage! Every team hunts <strong class="text-cyan-300">simultaneously</strong> with independent word progress.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Editable Countdown Timer Widget -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700">
+            <span class="text-xs">⏱️</span>
+            <input id="scavTimerDurationInput"
+                   type="number"
+                   min="10"
+                   max="3600"
+                   value="90"
+                   onchange="updateScavengerTimerDuration(this.value)"
+                   title="Edit timer duration (seconds)"
+                   class="w-14 bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-1.5 py-1 text-xs font-display font-black text-amber-300 text-center" />
+            <span class="text-[11px] font-bold text-slate-400">s</span>
+            <span id="scavTimerClockDisplay" class="px-2 py-0.5 rounded-lg bg-slate-900 font-display font-black text-sm text-cyan-300 border border-slate-800">01:30</span>
+            <button id="scavTimerStartBtn" type="button" onclick="toggleScavengerTimer()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors">
+              Start
+            </button>
+            <button type="button" onclick="resetScavengerTimer()" title="Reset Timer" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+              ↺
+            </button>
+          </div>
+
+          <button onclick="openScavengerEditor()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs font-bold border border-cyan-500/40 transition-all flex items-center gap-1.5">
+            <span>📝 Setup / Edit Hunt</span>
+          </button>
+          <button onclick="toggleScavengerHints()" id="scavToggleHintsBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition-all">
+            👁️ Show Word Bank
+          </button>
+          <button onclick="resetScavengerMatch()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all">
+            Reset Hunt
+          </button>
+        </div>
+      </div>
+
+      <!-- Per-Game Team Roster & Live Words-Found Tally (Main Screen) -->
+      <div id="team-panel-scavenger"></div>
+
+      <!-- Main Passage & Word Tracker Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 8 Cols: Interactive Paragraph Stage -->
+        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Read & Hunt Passage (Tap Only Highlights Correct Words)</span>
+            <div id="scavActiveTeamBanner" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-white">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Interactive Passage Container -->
+          <div id="scavPassageContainer" class="text-base sm:text-xl leading-relaxed sm:leading-loose text-slate-200 font-medium bg-slate-950/70 border border-slate-800/80 rounded-2xl p-5 sm:p-7 select-none">
+            <!-- Tokenized clickable words generated by JS -->
+          </div>
+
+          <!-- Quick Type-to-Claim Bar (Also great for host keyboard entry) -->
+          <form onsubmit="submitScavengerGuessForm(event)" class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <input id="scavHostGuessInput"
+                   type="text"
+                   maxlength="40"
+                   placeholder="Type a spotted word for the active team..."
+                   class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 font-display font-black text-sm shadow-lg shadow-cyan-500/20 transition-all">
+              Claim Word ✓
+            </button>
+          </form>
+        </div>
+
+        <!-- Right 4 Cols: Team Word Count Breakdown & Target Checklist -->
+        <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5">
+          <!-- Team Leaderboard Summary -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Words Found by Team</h3>
+            <div id="scavTeamTallySummary" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Target Words Checklist (Shows active team's progress) -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-between">
+              <h3 id="scavChecklistHeaderTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Active Team Checklist</h3>
+              <span id="scavRemainingCountText" class="text-xs font-bold text-cyan-400">0 left</span>
+            </div>
+            <div id="scavTargetChips" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ========================================================= -->
@@ -741,6 +923,20 @@
       <div class="flex items-center justify-between border-b border-blue-800/60 pb-4">
         <span id="jpModalCategory" class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-blue-300">CATEGORY</span>
         <span id="jpModalValue" class="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-lg">$300</span>
+      </div>
+
+      <!-- Live Buzzer Indicator inside Clue Modal -->
+      <div id="jpModalBuzzerAlert" class="hidden p-3 rounded-2xl border-2 bg-slate-900/90 flex items-center justify-between gap-2 text-left">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl animate-bounce">🔔</span>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Buzzed In!</span>
+            <span id="jpModalBuzzerText" class="text-sm font-extrabold text-white">Player (Team 1)</span>
+          </div>
+        </div>
+        <button type="button" onclick="clearJeopardyBuzzer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">
+          Clear
+        </button>
       </div>
 
       <!-- Clue Text -->
@@ -1185,7 +1381,7 @@
           <div class="text-4xl">📲</div>
           <h4 class="text-lg font-extrabold text-white">Start a Live Kahoot-Style Session</h4>
           <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Generate an instant Room PIN and scannable QR code. Players join on their devices, pick their team, buzz in on Jeopardy, and answer live trivia!
+            Generate an instant Room PIN and scannable QR code. Players join on their devices, pick their team, buzz in on Jeopardy, and hunt words!
           </p>
           <button onclick="hostNewLiveRoom()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-sm shadow-lg">
             Generate QR Code & Room PIN
@@ -1262,6 +1458,62 @@
         <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-base shadow-lg">
           🚀 Join Game Now
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 9: SCAVENGER HUNT PASSAGE & TARGET WORDS SETUP      -->
+  <!-- ========================================================= -->
+  <div id="scavengerEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
+        <div>
+          <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
+            <span>🔍 Scavenger Hunt Setup</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Input the paragraph, target words, and round timer duration.</p>
+        </div>
+        <button type="button" onclick="closeScavengerEditor()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+
+      <form onsubmit="saveScavengerHuntConfig(event)" class="p-6 overflow-y-auto flex-1 space-y-5">
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase text-slate-400">Quick Presets:</span>
+          <button type="button" onclick="loadScavengerPreset('space')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold border border-slate-700">🚀 Space Explorer</button>
+          <button type="button" onclick="loadScavengerPreset('scripture')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">📖 Wisdom & Courage</button>
+          <button type="button" onclick="loadScavengerPreset('nature')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">🌿 Rainforest Safari</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Hunt Title</label>
+            <input id="scavEditTitle" type="text" required maxlength="45" placeholder="e.g., Space Explorer Word Hunt" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-bold text-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Timer (Seconds)</label>
+            <input id="scavEditTimerSeconds" type="number" min="10" max="3600" value="90" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-display font-black text-amber-300 text-center" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Paragraph / Passage *</label>
+          <textarea id="scavEditParagraph" rows="5" required placeholder="Paste or type the paragraph players will search through..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm text-slate-200 leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Correct Words to Find (Comma or Newline Separated) *</label>
+          <textarea id="scavEditWords" rows="3" required placeholder="e.g., galaxy, nebula, astronaut, orbit, telescope" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-bold text-cyan-300"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Matching is case-insensitive and ignores punctuation around words in the paragraph.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeScavengerEditor()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 text-sm font-extrabold shadow-lg">
+            Save & Start Hunt
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -1481,7 +1733,7 @@
     /* ========================================================================
        1. GLOBAL STATE, PER-GAME TEAMS (MAX 5), AUDIO ENGINE & NAVIGATION
        ======================================================================== */
-    const STORAGE_KEY = 'game_vault_state_v3';
+    const STORAGE_KEY = 'game_vault_state_v4';
     const MAX_TEAMS_PER_GAME = 5;
 
     const TEAM_COLORS = [
@@ -1505,29 +1757,32 @@
       wheelSpins: 0,
       unscrambleBest: 0,
       boardRaceWins: 0,
+      scavengerTotalFound: 0,
       customBoardRaceTiles: 30,
       customGames: [],
       customJeopardyBoard: null, // Array of 3..6 categories with 5 clues each
       customWheelSlices: null,   // Array of { label, points, color }
       customWordBank: null,      // Array of { id, word, category, hint }
       customBoardRaceQuestions: null, // Array of { id, category, q, a, decoys }
+      customScavengerHunt: null, // { title, paragraph, targetWords: [] }
       gameTeams: {
         jeopardy: { teams: createDefaultTeams(), activeIndex: 0 },
         wheel: { teams: createDefaultTeams(), activeIndex: 0 },
         unscramble: { teams: createDefaultTeams(), activeIndex: 0 },
-        boardrace: { teams: createDefaultTeams(), activeIndex: 0 }
+        boardrace: { teams: createDefaultTeams(), activeIndex: 0 },
+        scavenger: { teams: createDefaultTeams(), activeIndex: 0 }
       }
     };
 
     // Load saved stats, per-game teams & custom game elements from localStorage
     function loadAppState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('game_vault_state_v2');
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('game_vault_state_v3') || localStorage.getItem('game_vault_state_v2');
         if (saved) {
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
           // Ensure each built-in game has valid team data (1 to 5 teams)
-          ['jeopardy', 'wheel', 'unscramble', 'boardrace'].forEach(g => {
+          ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(g => {
             if (!appState.gameTeams || !appState.gameTeams[g] || !Array.isArray(appState.gameTeams[g].teams) || appState.gameTeams[g].teams.length === 0) {
               appState.gameTeams = appState.gameTeams || {};
               appState.gameTeams[g] = { teams: createDefaultTeams(), activeIndex: 0 };
@@ -1563,7 +1818,8 @@
         exportedAt: new Date().toISOString(),
         customJeopardyBoard: jpState.categories,
         customWheelSlices: wheelSlices,
-        customWordBank: unWordBank
+        customWordBank: unWordBank,
+        customScavengerHunt: appState.customScavengerHunt
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1600,6 +1856,10 @@
             syncUnscrambleCategoryDropdowns();
             startNewWord(false);
           }
+          if (data.customScavengerHunt && data.customScavengerHunt.paragraph) {
+            appState.customScavengerHunt = data.customScavengerHunt;
+            initScavengerHunt();
+          }
           saveAppState();
           if (!document.getElementById('jeopardyEditorModal').classList.contains('hidden')) {
             openJeopardyEditor();
@@ -1635,7 +1895,6 @@
         return;
       }
       const nextNum = state.teams.length + 1;
-      // Pick first unused color from TEAM_COLORS
       const usedColors = new Set(state.teams.map(t => t.color));
       const availableColor = TEAM_COLORS.find(c => !usedColors.has(c.hex)) || TEAM_COLORS[(nextNum - 1) % TEAM_COLORS.length];
 
@@ -1724,7 +1983,6 @@
       if (!team) return;
       team.score += delta;
 
-      // Update global high scores
       if (gameKey === 'jeopardy' && team.score > appState.jeopardyBest) {
         appState.jeopardyBest = team.score;
       } else if (gameKey === 'unscramble' && team.score > appState.unscrambleBest) {
@@ -1748,7 +2006,7 @@
     }
 
     function renderAllTeamPanels() {
-      ['jeopardy', 'wheel', 'unscramble', 'boardrace'].forEach(g => {
+      ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(g => {
         renderTeamPanel(g);
         syncGameSpecificTeamUI(g);
       });
@@ -1762,16 +2020,24 @@
       const isMax = count >= MAX_TEAMS_PER_GAME;
       const isCurrency = gameKey === 'jeopardy';
       const isBoardRace = gameKey === 'boardrace';
+      const isScavenger = gameKey === 'scavenger';
 
       const cardsHTML = state.teams.map((team, idx) => {
         const isActive = idx === state.activeIndex;
         const tilePos = isBoardRace && typeof brState !== 'undefined' ? (brState.positions[team.id] || 1) : 1;
+        const scavFoundCount = isScavenger && typeof getScavengerTeamWordCount === 'function'
+          ? getScavengerTeamWordCount(team.id)
+          : 0;
+        const scavTotal = isScavenger && typeof scavState !== 'undefined' ? scavState.targetWords.length : 0;
+
         const formattedScore = isCurrency
           ? `${team.score < 0 ? '-' : ''}$${Math.abs(team.score).toLocaleString()}`
           : isBoardRace
             ? `Tile ${tilePos} / ${getBoardRaceTotalTiles()}`
-            : `${team.score.toLocaleString()} pts`;
-        const step = isCurrency ? 100 : isBoardRace ? 1 : 50;
+            : isScavenger
+              ? `${scavFoundCount} / ${scavTotal} Found`
+              : `${team.score.toLocaleString()} pts`;
+        const step = isCurrency ? 100 : (isBoardRace || isScavenger) ? 1 : 50;
 
         return `
           <div onclick="setActiveGameTeam('${gameKey}', ${idx})"
@@ -1802,9 +2068,9 @@
               ` : ''}
             </div>
 
-            <!-- Middle Row: Score / Position Display -->
+            <!-- Middle Row: Score / Position / Words Found Display -->
             <div class="flex items-baseline justify-between">
-              <span class="font-display font-black text-lg sm:text-xl ${team.score < 0 && !isBoardRace ? 'text-rose-400' : 'text-white'}">
+              <span class="font-display font-black text-lg sm:text-xl ${team.score < 0 && !isBoardRace && !isScavenger ? 'text-rose-400' : 'text-white'}">
                 ${formattedScore}
               </span>
               ${isActive ? `<span style="background-color: ${team.color}28; color: ${team.color}; border-color: ${team.color}55" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border">Active</span>` : `<span class="text-[10px] font-semibold text-slate-500">Click to select</span>`}
@@ -1813,14 +2079,14 @@
             <!-- Bottom Row: Manual Host Controls -->
             <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80" onclick="event.stopPropagation()">
               <button type="button"
-                      onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', -1)` : `adjustTeamScore('${gameKey}', '${team.id}', -${step})`}"
+                      onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', -1)` : isScavenger ? `adjustScavengerManualWords('${team.id}', -1)` : `adjustTeamScore('${gameKey}', '${team.id}', -${step})`}"
                       class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-slate-800 text-xs font-bold transition-colors">
-                ${isCurrency ? '-$100' : isBoardRace ? '-1 Tile' : '-50'}
+                ${isCurrency ? '-$100' : isBoardRace ? '-1 Tile' : isScavenger ? '-1 Word' : '-50'}
               </button>
               <button type="button"
-                      onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', 1)` : `adjustTeamScore('${gameKey}', '${team.id}', ${step})`}"
+                      onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', 1)` : isScavenger ? `adjustScavengerManualWords('${team.id}', 1)` : `adjustTeamScore('${gameKey}', '${team.id}', ${step})`}"
                       class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950/70 text-slate-400 hover:text-emerald-300 border border-slate-800 text-xs font-bold transition-colors">
-                ${isCurrency ? '+$100' : isBoardRace ? '+1 Tile' : '+50'}
+                ${isCurrency ? '+$100' : isBoardRace ? '+1 Tile' : isScavenger ? '+1 Word' : '+50'}
               </button>
             </div>
           </div>
@@ -1881,6 +2147,14 @@
         if (typeof renderBoardRaceGrid === 'function') {
           renderBoardRaceGrid();
         }
+      } else if (gameKey === 'scavenger') {
+        const banner = document.getElementById('scavActiveTeamBanner');
+        if (banner) {
+          banner.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${activeTeam.color}"></span> <span>Hunting: ${escapeHTML(activeTeam.name)}</span>`;
+        }
+        if (typeof renderScavengerTallySummary === 'function') {
+          renderScavengerTallySummary();
+        }
       }
     }
 
@@ -1892,6 +2166,8 @@
       if (brWinsEl) brWinsEl.textContent = appState.boardRaceWins || 0;
       const brTilesLabel = document.getElementById('hub-boardrace-tiles-label');
       if (brTilesLabel) brTilesLabel.textContent = `${getBoardRaceTotalTiles()} Tiles • 2× Multiplier Twist`;
+      const scavFoundEl = document.getElementById('hub-scavenger-found');
+      if (scavFoundEl) scavFoundEl.textContent = appState.scavengerTotalFound || 0;
     }
 
     // Lightweight Web Audio Synthesizer (Zero external audio files needed)
@@ -1956,7 +2232,7 @@
     let currentView = 'hub';
     function navigateTo(viewName) {
       currentView = viewName;
-      ['hub', 'jeopardy', 'wheel', 'unscramble', 'boardrace'].forEach(v => {
+      ['hub', 'jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== viewName);
       });
@@ -1965,8 +2241,8 @@
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.dataset.nav === viewName;
         btn.className = active
-          ? 'nav-pill px-3.5 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shadow'
-          : 'nav-pill px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition-all';
+          ? 'nav-pill px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shadow'
+          : 'nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition-all';
       });
 
       // Show "Library" back button when inside a game
@@ -1981,6 +2257,10 @@
 
       if (viewName === 'wheel') {
         resizeWheelCanvas();
+      }
+      if (viewName === 'scavenger') {
+        renderTeamPanel('scavenger');
+        renderScavengerView();
       }
       if (typeof broadcastLiveHostSnapshot === 'function') {
         broadcastLiveHostSnapshot();
@@ -2228,7 +2508,6 @@
     }
 
     function saveJeopardyEditorChanges() {
-      // Clean empty category titles
       jpEditorDraft.forEach((cat, idx) => {
         if (!cat.category.trim()) cat.category = `CATEGORY ${idx + 1}`;
       });
@@ -2291,6 +2570,59 @@
       jpState.modalSelectedTeamId = teamId;
       renderJeopardyModalTeamControls();
       playTone(520, 'sine', 0.05, 0.08);
+    }
+
+    function clearJeopardyBuzzer() {
+      liveRoomState.activeBuzzer = null;
+      liveRoomState.buzzQueue = [];
+      renderJeopardyBuzzerUI();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+      playTone(400, 'sine', 0.07, 0.08);
+    }
+
+    function renderJeopardyBuzzerUI() {
+      const globalBanner = document.getElementById('globalBuzzerSpotlight');
+      const mainBanner = document.getElementById('jeopardyBuzzerSpotlight');
+      const modalAlert = document.getElementById('jpModalBuzzerAlert');
+      const buzz = liveRoomState.activeBuzzer;
+
+      if (!buzz) {
+        if (globalBanner) globalBanner.classList.add('hidden');
+        if (mainBanner) mainBanner.classList.add('hidden');
+        if (modalAlert) modalAlert.classList.add('hidden');
+        return;
+      }
+
+      const extras = (liveRoomState.buzzQueue || []).slice(1);
+      const queueLabel = extras.length > 0
+        ? `Next in queue: ${extras.map(q => `${q.playerName} (${q.teamName})`).join(' → ')}`
+        : 'Buzzer locked for this team';
+      const headlineHTML = `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.playerName)}</span> (${escapeHTML(buzz.teamName)}) Buzzed In!`;
+
+      if (globalBanner) {
+        globalBanner.classList.remove('hidden');
+        globalBanner.style.borderColor = buzz.teamColor;
+        globalBanner.style.boxShadow = `0 12px 30px -8px ${buzz.teamColor}44`;
+        document.getElementById('globalBuzzAvatar').style.backgroundColor = buzz.teamColor;
+        document.getElementById('globalBuzzHeadline').innerHTML = headlineHTML;
+        document.getElementById('globalBuzzQueueText').textContent = queueLabel;
+      }
+
+      if (mainBanner) {
+        mainBanner.classList.remove('hidden');
+        mainBanner.style.borderColor = buzz.teamColor;
+        mainBanner.style.boxShadow = `0 12px 30px -8px ${buzz.teamColor}44`;
+        document.getElementById('jpBuzzAvatar').style.backgroundColor = buzz.teamColor;
+        document.getElementById('jpBuzzHeadline').innerHTML = headlineHTML;
+        document.getElementById('jpBuzzQueueText').textContent = queueLabel;
+      }
+
+      if (modalAlert) {
+        modalAlert.classList.remove('hidden');
+        modalAlert.style.borderColor = buzz.teamColor;
+        document.getElementById('jpModalBuzzerText').innerHTML =
+          `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.playerName)}</span> — ${escapeHTML(buzz.teamName)}`;
+      }
     }
 
     function renderJeopardyModalTeamControls() {
@@ -2370,6 +2702,7 @@
       document.getElementById('jeopardyClueModal').classList.add('hidden');
       document.getElementById('jeopardyClueModal').classList.remove('flex');
       jpState.activeClue = null;
+      clearJeopardyBuzzer();
       if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
 
       renderJeopardyBoard();
@@ -2569,7 +2902,6 @@
 
       wheelSlices.push({ label, points, color });
       input.value = '';
-      // Advance default color picker to next palette color for convenience
       colorInput.value = WHEEL_PALETTE[wheelSlices.length % WHEEL_PALETTE.length];
 
       persistWheelSlices();
@@ -2696,7 +3028,7 @@
     function spinWheel() {
       if (isWheelSpinning || wheelSlices.length < 2) return;
       isWheelSpinning = true;
-      wheelAngularVelocity = 0.34 + Math.random() * 0.22; // Strong randomized impulse
+      wheelAngularVelocity = 0.34 + Math.random() * 0.22;
       document.getElementById('wheelMainSpinBtn').disabled = true;
       document.getElementById('wheelMainSpinBtn').classList.add('opacity-60');
     }
@@ -2704,9 +3036,8 @@
     function wheelLoop() {
       if (isWheelSpinning) {
         wheelAngle += wheelAngularVelocity;
-        wheelAngularVelocity *= 0.986; // Smooth air/bearing friction
+        wheelAngularVelocity *= 0.986;
 
-        // Pointer is at top (-PI / 2)
         const count = wheelSlices.length;
         const arc = (Math.PI * 2) / count;
         const normalized = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
@@ -2919,7 +3250,6 @@
 
       if (poolList.length === 0) poolList = [...unWordBank];
 
-      // Avoid immediate repeat if multiple words exist
       const filtered = poolList.length > 1
         ? poolList.filter(i => i.word !== unState.targetWord)
         : poolList;
@@ -2929,7 +3259,6 @@
       unState.targetCategory = chosen.category;
       unState.targetHint = chosen.hint || `A ${chosen.word.length}-letter word in ${chosen.category}`;
 
-      // Scramble letters until different from original
       let letters = chosen.word.split('');
       let guard = 0;
       do {
@@ -2951,7 +3280,6 @@
       answerEl.innerHTML = '';
       poolEl.innerHTML = '';
 
-      // Render Answer Slots
       unState.answer.forEach((item, slotIdx) => {
         const btn = document.createElement('button');
         if (item) {
@@ -2966,7 +3294,6 @@
         answerEl.appendChild(btn);
       });
 
-      // Render Scrambled Letter Pool
       unState.pool.forEach(item => {
         const btn = document.createElement('button');
         btn.disabled = item.used;
@@ -2994,7 +3321,6 @@
       playTone(540 + emptyIdx * 35, 'sine', 0.06, 0.1);
       renderUnscrambleTiles();
 
-      // Check if word is completely filled
       if (!unState.answer.includes(null)) {
         evaluateUnscrambleAttempt();
       }
@@ -3262,7 +3588,6 @@
     window.addEventListener('keydown', (e) => {
       if (currentView !== 'unscramble') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // Ignore typing inside modal inputs or team name inputs
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (!document.getElementById('wordBankEditorModal').classList.contains('hidden')) return;
@@ -3352,7 +3677,6 @@
       const clamped = isNaN(parsed) ? 30 : Math.max(10, Math.min(60, parsed));
       appState.customBoardRaceTiles = clamped;
 
-      // Clamp any existing team positions to the new board size
       const teamState = getGameTeamState('boardrace');
       teamState.teams.forEach(t => {
         const cur = brState.positions[t.id] || 1;
@@ -3410,7 +3734,6 @@
       const { boosts, traps } = getBoardRaceSpecialTiles(totalTiles);
       const teamState = getGameTeamState('boardrace');
 
-      // Build serpentine rows of 6 tiles so path snakes cleanly from 1 to totalTiles
       const cols = 6;
       const rows = Math.ceil(totalTiles / cols);
       const orderedTiles = [];
@@ -3451,7 +3774,6 @@
           tileStyle += ' ring-2 ring-amber-400 scale-[1.03] animate-tile-step z-10';
         }
 
-        // Find teams on this tile
         const teamsHere = teamState.teams.filter(t => (brState.positions[t.id] || 1) === tileNum);
         const tokensHTML = teamsHere.map(t => {
           const isHopping = brState.animatingTeamId === t.id && isStepped;
@@ -3477,7 +3799,6 @@
         `;
       }).join('');
 
-      // Update Leader Status Text
       let leader = teamState.teams[0];
       teamState.teams.forEach(t => {
         if ((brState.positions[t.id] || 1) > (brState.positions[leader.id] || 1)) {
@@ -3562,7 +3883,6 @@
       const hostControls = document.getElementById('brModalHostControls');
 
       if (Array.isArray(chosen.decoys) && chosen.decoys.length > 0) {
-        // Multiple-choice mode
         choicesGrid.classList.remove('hidden');
         hostControls.classList.add('hidden');
         const allOptions = [chosen.a, ...chosen.decoys].sort(() => Math.random() - 0.5);
@@ -3579,7 +3899,6 @@
           `;
         }).join('');
       } else {
-        // Open-ended host reveal mode
         choicesGrid.classList.add('hidden');
         hostControls.classList.remove('hidden');
         document.getElementById('brModalAnswerText').textContent = chosen.a;
@@ -3656,7 +3975,6 @@
       const startTile = brState.positions[activeTeam.id] || 1;
       const landedTile = Math.min(totalTiles, startTile + baseSteps);
 
-      // Build step-by-step path array for hopping animation
       const pathTiles = [];
       for (let t = startTile + 1; t <= landedTile; t++) {
         pathTiles.push(t);
@@ -3696,7 +4014,6 @@
 
         renderTeamPanel('boardrace');
 
-        // Check Victory Condition
         if (finalTile >= totalTiles) {
           brState.winnerTeamId = activeTeam.id;
           appState.boardRaceWins = (appState.boardRaceWins || 0) + 1;
@@ -3842,28 +4159,519 @@
     }
 
     /* ========================================================================
-       7.5 KAHOOT-STYLE LIVE QR ROOM HOST & PLAYER CONTROLLER SYSTEM
+       7. GAME 5: SCAVENGER HUNT (PARAGRAPH KEYWORD FINDER & TEAM TALLY)
+       ======================================================================== */
+    const SCAVENGER_PRESETS = {
+      space: {
+        title: 'Space Explorer Word Hunt',
+        duration: 90,
+        paragraph: 'As the silver spacecraft drifted past the glowing nebula, the astronaut adjusted her telescope to chart a hidden galaxy. Every satellite in orbit transmitted telemetry back to the lunar station while a bright comet streaked silently across the cosmos.',
+        targetWords: ['nebula', 'astronaut', 'telescope', 'galaxy', 'orbit', 'comet', 'cosmos']
+      },
+      scripture: {
+        title: 'Wisdom & Courage Hunt',
+        duration: 90,
+        paragraph: 'Even when the valley grew dark and the storm tested every traveler, a steadfast heart anchored in truth, patience, and kindness found strength to persevere. Together in fellowship, they carried light and hope into every corner of the journey.',
+        targetWords: ['steadfast', 'truth', 'patience', 'kindness', 'strength', 'fellowship', 'hope']
+      },
+      nature: {
+        title: 'Rainforest Safari Hunt',
+        duration: 90,
+        paragraph: 'Beneath the emerald canopy of the tropical rainforest, a colorful toucan perched above a rushing waterfall. Nearby, a stealthy jaguar prowled through ferns while rare orchids bloomed beside the winding river.',
+        targetWords: ['canopy', 'rainforest', 'toucan', 'waterfall', 'jaguar', 'orchids', 'river']
+      }
+    };
+
+    let scavState = {
+      title: SCAVENGER_PRESETS.space.title,
+      paragraph: SCAVENGER_PRESETS.space.paragraph,
+      targetWords: [...SCAVENGER_PRESETS.space.targetWords],
+      teamFound: {},   // teamId -> Set of normalized words found by that team
+      manualBonus: {}, // teamId -> extra manual count (+1 / -1 host buttons)
+      showHints: false,
+      timerDuration: 90,
+      timeLeft: 90,
+      isTimerRunning: false,
+      timerInterval: null
+    };
+
+    function normalizeHuntWord(raw) {
+      return String(raw || '').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    }
+
+    function formatTimerClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function ensureScavengerTeamMaps() {
+      const teamState = getGameTeamState('scavenger');
+      teamState.teams.forEach(t => {
+        if (!(scavState.teamFound[t.id] instanceof Set)) {
+          scavState.teamFound[t.id] = new Set();
+        }
+        if (typeof scavState.manualBonus[t.id] !== 'number') {
+          scavState.manualBonus[t.id] = 0;
+        }
+      });
+    }
+
+    function getScavengerTeamFoundSet(teamId) {
+      ensureScavengerTeamMaps();
+      return scavState.teamFound[teamId] || new Set();
+    }
+
+    function initScavengerHunt() {
+      if (appState.customScavengerHunt && appState.customScavengerHunt.paragraph && Array.isArray(appState.customScavengerHunt.targetWords)) {
+        scavState.title = appState.customScavengerHunt.title || 'Custom Scavenger Hunt';
+        scavState.paragraph = appState.customScavengerHunt.paragraph;
+        scavState.targetWords = [...new Set(appState.customScavengerHunt.targetWords.map(normalizeHuntWord).filter(Boolean))];
+        scavState.timerDuration = Math.max(10, parseInt(appState.customScavengerHunt.duration, 10) || 90);
+      } else {
+        scavState.title = SCAVENGER_PRESETS.space.title;
+        scavState.paragraph = SCAVENGER_PRESETS.space.paragraph;
+        scavState.targetWords = [...SCAVENGER_PRESETS.space.targetWords];
+        scavState.timerDuration = SCAVENGER_PRESETS.space.duration;
+      }
+      scavState.teamFound = {};
+      scavState.manualBonus = {};
+      scavState.timeLeft = scavState.timerDuration;
+      stopScavengerTimer();
+      ensureScavengerTeamMaps();
+      syncScavengerTimerUI();
+      renderScavengerView();
+    }
+
+    function syncScavengerTimerUI() {
+      const durInput = document.getElementById('scavTimerDurationInput');
+      if (durInput) durInput.value = scavState.timerDuration;
+      const clockEl = document.getElementById('scavTimerClockDisplay');
+      if (clockEl) {
+        clockEl.textContent = formatTimerClock(scavState.timeLeft);
+        clockEl.className = scavState.timeLeft <= 10
+          ? 'px-2 py-0.5 rounded-lg bg-rose-950 font-display font-black text-sm text-rose-400 border border-rose-500/40 animate-pulse'
+          : 'px-2 py-0.5 rounded-lg bg-slate-900 font-display font-black text-sm text-cyan-300 border border-slate-800';
+      }
+      const startBtn = document.getElementById('scavTimerStartBtn');
+      if (startBtn) {
+        startBtn.textContent = scavState.isTimerRunning ? 'Pause' : 'Start';
+        startBtn.className = scavState.isTimerRunning
+          ? 'px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-colors'
+          : 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors';
+      }
+    }
+
+    function updateScavengerTimerDuration(rawSeconds) {
+      const parsed = parseInt(rawSeconds, 10);
+      const clamped = isNaN(parsed) ? 90 : Math.max(10, Math.min(3600, parsed));
+      scavState.timerDuration = clamped;
+      if (!scavState.isTimerRunning) {
+        scavState.timeLeft = clamped;
+      }
+      if (appState.customScavengerHunt) {
+        appState.customScavengerHunt.duration = clamped;
+        saveAppState();
+      }
+      syncScavengerTimerUI();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+    }
+
+    function toggleScavengerTimer() {
+      if (scavState.isTimerRunning) {
+        stopScavengerTimer();
+        syncScavengerTimerUI();
+        if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+        return;
+      }
+      if (scavState.timeLeft <= 0) {
+        scavState.timeLeft = scavState.timerDuration;
+      }
+      scavState.isTimerRunning = true;
+      syncScavengerTimerUI();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+
+      scavState.timerInterval = setInterval(() => {
+        scavState.timeLeft -= 1;
+        syncScavengerTimerUI();
+        if (scavState.timeLeft <= 5 && scavState.timeLeft > 0) {
+          playTone(680, 'sine', 0.06, 0.08);
+        }
+        if (scavState.timeLeft <= 0) {
+          stopScavengerTimer();
+          syncScavengerTimerUI();
+          playWinChime();
+          launchConfetti();
+          showToast("⏰ Time's up for Scavenger Hunt!", 'info');
+          if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+        }
+      }, 1000);
+    }
+
+    function stopScavengerTimer() {
+      scavState.isTimerRunning = false;
+      if (scavState.timerInterval) {
+        clearInterval(scavState.timerInterval);
+        scavState.timerInterval = null;
+      }
+    }
+
+    function resetScavengerTimer() {
+      stopScavengerTimer();
+      scavState.timeLeft = scavState.timerDuration;
+      syncScavengerTimerUI();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+    }
+
+    function getScavengerTeamWordCount(teamId) {
+      const foundCount = getScavengerTeamFoundSet(teamId).size;
+      const bonus = scavState.manualBonus[teamId] || 0;
+      return Math.max(0, foundCount + bonus);
+    }
+
+    function adjustScavengerManualWords(teamId, delta) {
+      ensureScavengerTeamMaps();
+      const cur = scavState.manualBonus[teamId] || 0;
+      scavState.manualBonus[teamId] = cur + delta;
+      const teamState = getGameTeamState('scavenger');
+      const team = teamState.teams.find(t => t.id === teamId);
+      if (team) team.score = getScavengerTeamWordCount(teamId);
+      playTone(delta > 0 ? 560 : 340, 'sine', 0.07, 0.09);
+      saveAppState();
+      renderTeamPanel('scavenger');
+      renderScavengerTallySummary();
+    }
+
+    function renderScavengerView() {
+      ensureScavengerTeamMaps();
+      const titleEl = document.getElementById('scavHuntTitleDisplay');
+      if (titleEl) titleEl.textContent = scavState.title.toUpperCase();
+
+      const totalTargets = scavState.targetWords.length;
+      const activeTeam = getActiveTeam('scavenger');
+      const activeFoundSet = getScavengerTeamFoundSet(activeTeam.id);
+
+      const progBadge = document.getElementById('scavProgressBadge');
+      if (progBadge) progBadge.textContent = `${totalTargets} Target Words`;
+
+      const remText = document.getElementById('scavRemainingCountText');
+      if (remText) remText.textContent = `${Math.max(0, totalTargets - activeFoundSet.size)} left for ${activeTeam.name}`;
+
+      const checklistHeader = document.getElementById('scavChecklistHeaderTitle');
+      if (checklistHeader) checklistHeader.textContent = `${activeTeam.name} Checklist`;
+
+      syncGameSpecificTeamUI('scavenger');
+      renderScavengerPassage();
+      renderScavengerTallySummary();
+      renderScavengerTargetChips();
+    }
+
+    function renderScavengerPassage() {
+      const container = document.getElementById('scavPassageContainer');
+      if (!container) return;
+      const teamState = getGameTeamState('scavenger');
+      const activeTeam = getActiveTeam('scavenger');
+      const activeFoundSet = getScavengerTeamFoundSet(activeTeam.id);
+      const tokens = scavState.paragraph.split(/(\s+)/);
+
+      container.innerHTML = tokens.map(token => {
+        if (/^\s+$/.test(token)) return token;
+        const norm = normalizeHuntWord(token);
+        const foundByActive = norm && activeFoundSet.has(norm);
+        const teamsThatFound = norm
+          ? teamState.teams.filter(t => getScavengerTeamFoundSet(t.id).has(norm))
+          : [];
+
+        const dotsHTML = teamsThatFound.length > 0
+          ? `<span class="inline-flex items-center gap-0.5 ml-1 align-middle">${teamsThatFound.map(t => `<span title="${escapeHTML(t.name)} found this" style="background-color:${t.color}" class="w-1.5 h-1.5 rounded-full inline-block"></span>`).join('')}</span>`
+          : '';
+
+        if (foundByActive) {
+          return `<span style="background-color: ${activeTeam.color}33; border-color: ${activeTeam.color}; color: #ffffff"
+                        class="inline-block px-1.5 py-0.5 mx-0.5 rounded-lg border-b-2 font-extrabold shadow-sm transition-all">
+                    ${escapeHTML(token)}${dotsHTML}
+                  </span>`;
+        }
+
+        // Uniform styling for both target & non-target words so no hints leak until tapped!
+        return `<button type="button"
+                        onclick="claimScavengerWord('${escapeHTML(norm).replace(/'/g, "\\'")}')"
+                        class="inline px-0.5 rounded text-slate-200 cursor-pointer focus:outline-none">
+                  ${escapeHTML(token)}${dotsHTML}
+                </button>`;
+      }).join('');
+    }
+
+    function renderScavengerTallySummary() {
+      const container = document.getElementById('scavTeamTallySummary');
+      if (!container) return;
+      const teamState = getGameTeamState('scavenger');
+      const totalTargets = Math.max(1, scavState.targetWords.length);
+
+      container.innerHTML = teamState.teams.map(team => {
+        const count = getScavengerTeamWordCount(team.id);
+        const pct = Math.min(100, Math.round((count / totalTargets) * 100));
+        return `
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${team.color}"></span>
+                <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(team.name)}</span>
+              </div>
+              <span class="font-display font-black text-sm text-cyan-300 shrink-0">${count} / ${scavState.targetWords.length}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+              <div style="width: ${pct}%; background-color: ${team.color}" class="h-full rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScavengerTargetChips() {
+      const container = document.getElementById('scavTargetChips');
+      if (!container) return;
+      const activeTeam = getActiveTeam('scavenger');
+      const activeFoundSet = getScavengerTeamFoundSet(activeTeam.id);
+
+      container.innerHTML = scavState.targetWords.map(word => {
+        const isFound = activeFoundSet.has(word);
+        if (isFound) {
+          return `
+            <span style="border-color: ${activeTeam.color}; background-color: ${activeTeam.color}24"
+                  class="px-3 py-1 rounded-xl border text-xs font-extrabold text-white flex items-center gap-1.5">
+              <span>✓ ${escapeHTML(word.toUpperCase())}</span>
+            </span>
+          `;
+        }
+        return `
+          <span class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-400">
+            ${scavState.showHints ? escapeHTML(word.toUpperCase()) : '•'.repeat(Math.max(4, word.length))}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function toggleScavengerHints() {
+      scavState.showHints = !scavState.showHints;
+      const btn = document.getElementById('scavToggleHintsBtn');
+      if (btn) btn.textContent = scavState.showHints ? '🙈 Hide Word Bank' : '👁️ Show Word Bank';
+      renderScavengerTargetChips();
+    }
+
+    function submitScavengerGuessForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('scavHostGuessInput');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      claimScavengerWord(val);
+      input.value = '';
+    }
+
+    function claimScavengerWord(rawWord, overrideTeamId = null, finderLabel = null) {
+      ensureScavengerTeamMaps();
+      const norm = normalizeHuntWord(rawWord);
+      if (!norm) return false;
+
+      const teamState = getGameTeamState('scavenger');
+      const team = overrideTeamId
+        ? (teamState.teams.find(t => t.id === overrideTeamId) || getActiveTeam('scavenger'))
+        : getActiveTeam('scavenger');
+
+      const teamSet = getScavengerTeamFoundSet(team.id);
+
+      // Silent ignore when tapping a wrong/non-target word or an already-claimed word
+      if (!scavState.targetWords.includes(norm) || teamSet.has(norm)) {
+        return false;
+      }
+
+      // Independent team progress: multiple teams CAN each find the same word!
+      teamSet.add(norm);
+      team.score = getScavengerTeamWordCount(team.id);
+      appState.scavengerTotalFound = (appState.scavengerTotalFound || 0) + 1;
+
+      playWinChime();
+      saveAppState();
+      renderTeamPanel('scavenger');
+      renderScavengerView();
+
+      const who = finderLabel ? `${finderLabel} (${team.name})` : team.name;
+      showToast(`🔍 ${who} found "${norm.toUpperCase()}"! (${teamSet.size}/${scavState.targetWords.length})`, 'success');
+
+      if (teamSet.size >= scavState.targetWords.length) {
+        stopScavengerTimer();
+        syncScavengerTimerUI();
+        launchConfetti();
+        showToast(`🏆 ${team.name} found ALL ${scavState.targetWords.length} target words!`, 'success');
+      }
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+      return true;
+    }
+
+    function resetScavengerMatch() {
+      scavState.teamFound = {};
+      scavState.manualBonus = {};
+      ensureScavengerTeamMaps();
+      const teamState = getGameTeamState('scavenger');
+      teamState.teams.forEach(t => (t.score = 0));
+      teamState.activeIndex = 0;
+      resetScavengerTimer();
+      saveAppState();
+      renderTeamPanel('scavenger');
+      renderScavengerView();
+      playTone(480, 'sine', 0.1, 0.1);
+      showToast('Scavenger Hunt reset!');
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+    }
+
+    /* --- SCAVENGER HUNT SETUP MODAL --- */
+    function openScavengerEditor() {
+      document.getElementById('scavEditTitle').value = scavState.title;
+      document.getElementById('scavEditTimerSeconds').value = scavState.timerDuration || 90;
+      document.getElementById('scavEditParagraph').value = scavState.paragraph;
+      document.getElementById('scavEditWords').value = scavState.targetWords.join(', ');
+      const modal = document.getElementById('scavengerEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScavengerEditor() {
+      document.getElementById('scavengerEditorModal').classList.add('hidden');
+      document.getElementById('scavengerEditorModal').classList.remove('flex');
+    }
+
+    function loadScavengerPreset(key) {
+      const preset = SCAVENGER_PRESETS[key];
+      if (!preset) return;
+      document.getElementById('scavEditTitle').value = preset.title;
+      document.getElementById('scavEditTimerSeconds').value = preset.duration || 90;
+      document.getElementById('scavEditParagraph').value = preset.paragraph;
+      document.getElementById('scavEditWords').value = preset.targetWords.join(', ');
+      playTone(540, 'sine', 0.08, 0.1);
+    }
+
+    function saveScavengerHuntConfig(e) {
+      e.preventDefault();
+      const title = document.getElementById('scavEditTitle').value.trim() || 'Custom Scavenger Hunt';
+      const durationRaw = parseInt(document.getElementById('scavEditTimerSeconds').value, 10);
+      const duration = isNaN(durationRaw) ? 90 : Math.max(10, Math.min(3600, durationRaw));
+      const paragraph = document.getElementById('scavEditParagraph').value.trim();
+      const wordsRaw = document.getElementById('scavEditWords').value;
+
+      const parsedWords = [...new Set(
+        wordsRaw.split(/[\n,]+/).map(normalizeHuntWord).filter(Boolean)
+      )];
+
+      if (!paragraph || parsedWords.length === 0) {
+        showToast('Enter a paragraph and at least 1 target word!', 'error');
+        return;
+      }
+
+      appState.customScavengerHunt = { title, duration, paragraph, targetWords: parsedWords };
+      scavState.title = title;
+      scavState.timerDuration = duration;
+      scavState.timeLeft = duration;
+      scavState.paragraph = paragraph;
+      scavState.targetWords = parsedWords;
+      scavState.teamFound = {};
+      scavState.manualBonus = {};
+      ensureScavengerTeamMaps();
+
+      const teamState = getGameTeamState('scavenger');
+      teamState.teams.forEach(t => (t.score = 0));
+
+      stopScavengerTimer();
+      syncScavengerTimerUI();
+      saveAppState();
+      renderTeamPanel('scavenger');
+      renderScavengerView();
+      closeScavengerEditor();
+      playWinChime();
+      showToast(`Saved "${title}" (${parsedWords.length} target words, ${duration}s)!`, 'success');
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+    }
+
+    /* ========================================================================
+       8. CONFETTI CELEBRATION ENGINE
+       ======================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#a855f7'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 20) active = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        frame++;
+        if (active && frame < 180) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    /* ========================================================================
+       9. LIVE MULTIPLAYER ROOM & PLAYER CONTROLLER
        ======================================================================== */
     let liveRoomState = {
       role: 'none', // 'none' | 'host' | 'player'
-      pin: null,
+      pin: '',
       playerId: 'p-' + Math.random().toString(36).slice(2, 9),
       playerName: '',
       teamIndex: 0,
-      players: [], // Host's list of connected players
-      latestHostRoom: null,
-      lastHandledActionNonce: {}
+      connectedPlayers: {},
+      processedActionIds: new Set(),
+      latestHostSnapshot: null,
+      activeBuzzer: null, // { playerId, playerName, teamIndex, teamName, teamColor, timestamp }
+      buzzQueue: [],
+      pollInterval: null
     };
 
-    function openLiveLobbyModal(defaultTab = null) {
+    function generateSixDigitPin() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function openLiveLobbyModal(tab = null) {
       const modal = document.getElementById('liveLobbyModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      if (defaultTab) {
-        switchLiveLobbyTab(defaultTab);
-      } else if (liveRoomState.role === 'player') {
-        switchLiveLobbyTab('join');
-      } else {
+      updateFirebaseSyncStatusUI();
+      if (tab) {
+        switchLiveLobbyTab(tab);
+      } else if (liveRoomState.role === 'host') {
         switchLiveLobbyTab('host');
       }
     }
@@ -3893,16 +4701,15 @@
     }
 
     function getJoinUrlForPin(pin) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('joinPin', pin);
-      if (window.LiveSyncBackend && window.LiveSyncBackend.activeConfig) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const url = new URL(base);
+      url.searchParams.set('join', pin);
+      if (window.LiveSyncBackend?.activeConfig) {
         try {
           const cfg = window.LiveSyncBackend.activeConfig;
           if (cfg.provider === 'supabase') {
-            url.searchParams.delete('fb');
             url.searchParams.set('sb', btoa(JSON.stringify({ url: cfg.url, anonKey: cfg.anonKey })));
-          } else {
-            url.searchParams.delete('sb');
+          } else if (cfg.provider === 'firebase') {
             url.searchParams.set('fb', btoa(JSON.stringify(cfg)));
           }
         } catch (e) {}
@@ -3910,134 +4717,133 @@
       return url.toString();
     }
 
-    let selectedCloudProviderTab = 'supabase';
-    function switchCloudProviderTab(provider) {
-      selectedCloudProviderTab = provider;
-      const sbForm = document.getElementById('cloudSupabaseForm');
-      const fbForm = document.getElementById('cloudFirebaseForm');
-      const sbBtn = document.getElementById('cloudProviderSupabaseBtn');
-      const fbBtn = document.getElementById('cloudProviderFirebaseBtn');
-
-      if (provider === 'supabase') {
-        sbForm.classList.remove('hidden');
-        fbForm.classList.add('hidden');
-        sbBtn.className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold';
-        fbBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+    function updateFirebaseSyncStatusUI() {
+      const dot = document.getElementById('firebaseSyncStatusDot');
+      const text = document.getElementById('firebaseSyncStatusText');
+      if (!dot || !text) return;
+      const mode = window.LiveSyncBackend?.mode || 'local';
+      if (mode === 'supabase') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Mode: Supabase Cloud Realtime (Cross-Device Ready)';
+      } else if (mode === 'firebase') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Mode: Firebase Cloud Realtime (Cross-Device Ready)';
       } else {
-        sbForm.classList.add('hidden');
-        fbForm.classList.remove('hidden');
-        fbBtn.className = 'px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold';
-        sbBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        text.textContent = 'Mode: Same-Device Browser Sync (Connect Supabase/Firebase for Phones)';
       }
     }
 
     function toggleFirebaseConfigDrawer() {
       const drawer = document.getElementById('firebaseConfigDrawer');
+      if (!drawer) return;
       drawer.classList.toggle('hidden');
-      if (!drawer.classList.contains('hidden') && window.LiveSyncBackend?.activeConfig) {
-        const cfg = window.LiveSyncBackend.activeConfig;
-        if (cfg.provider === 'supabase') {
-          switchCloudProviderTab('supabase');
-          document.getElementById('supabaseUrlInput').value = cfg.url || '';
-          document.getElementById('supabaseAnonKeyInput').value = cfg.anonKey || '';
-        } else {
-          switchCloudProviderTab('firebase');
-          const textarea = document.getElementById('firebaseConfigTextarea');
-          if (!textarea.value) textarea.value = JSON.stringify(cfg, null, 2);
-        }
+      const cfg = window.LiveSyncBackend?.activeConfig;
+      if (cfg && cfg.provider === 'supabase') {
+        switchCloudProviderTab('supabase');
+        const u = document.getElementById('supabaseUrlInput');
+        const k = document.getElementById('supabaseAnonKeyInput');
+        if (u && !u.value) u.value = cfg.url || '';
+        if (k && !k.value) k.value = cfg.anonKey || '';
+      } else if (cfg && cfg.provider === 'firebase') {
+        switchCloudProviderTab('firebase');
+        const ta = document.getElementById('firebaseConfigTextarea');
+        if (ta && !ta.value) ta.value = JSON.stringify(cfg, null, 2);
+      }
+    }
+
+    let selectedCloudProvider = 'supabase';
+    function switchCloudProviderTab(provider) {
+      selectedCloudProvider = provider;
+      const sbBtn = document.getElementById('cloudProviderSupabaseBtn');
+      const fbBtn = document.getElementById('cloudProviderFirebaseBtn');
+      const sbForm = document.getElementById('cloudSupabaseForm');
+      const fbForm = document.getElementById('cloudFirebaseForm');
+      if (provider === 'supabase') {
+        sbBtn.className = 'px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold';
+        fbBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+        sbForm.classList.remove('hidden');
+        fbForm.classList.add('hidden');
+      } else {
+        fbBtn.className = 'px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold';
+        sbBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+        fbForm.classList.remove('hidden');
+        sbForm.classList.add('hidden');
       }
     }
 
     async function saveAndConnectFirebaseConfig() {
-      try {
-        let newConfig = null;
-        if (selectedCloudProviderTab === 'supabase') {
-          const url = document.getElementById('supabaseUrlInput').value.trim();
-          const anonKey = document.getElementById('supabaseAnonKeyInput').value.trim();
-          if (!url || !anonKey) {
-            showToast('Enter both your Supabase Project URL and anon public key.', 'error');
+      let parsed = null;
+      if (selectedCloudProvider === 'supabase') {
+        const url = (document.getElementById('supabaseUrlInput')?.value || '').trim();
+        const anonKey = (document.getElementById('supabaseAnonKeyInput')?.value || '').trim();
+        if (!url || !anonKey) {
+          showToast('Enter both your Supabase Project URL and Publishable/anon key.', 'error');
+          return;
+        }
+        parsed = { provider: 'supabase', url, anonKey };
+      } else {
+        const raw = (document.getElementById('firebaseConfigTextarea')?.value || '').trim();
+        if (!raw) {
+          showToast('Paste your Firebase config JSON first.', 'error');
+          return;
+        }
+        try {
+          const normalized = raw
+            .replace(/^[^{]*({[\s\S]*})[^}]*$/, '$1')
+            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"');
+          const fbObj = JSON.parse(normalized);
+          if (!fbObj.apiKey || !fbObj.projectId) {
+            showToast('Config must include apiKey and projectId.', 'error');
             return;
           }
-          newConfig = { provider: 'supabase', url, anonKey };
-        } else {
-          const raw = document.getElementById('firebaseConfigTextarea').value.trim();
-          if (!raw) {
-            showToast('Paste your Firebase config JSON first.', 'error');
-            return;
-          }
-          const jsonStart = raw.indexOf('{');
-          const jsonEnd = raw.lastIndexOf('}');
-          const cleaned = jsonStart !== -1 && jsonEnd !== -1 ? raw.slice(jsonStart, jsonEnd + 1) : raw;
-          const parsed = new Function('return (' + cleaned + ')')();
-          if (!parsed || !parsed.apiKey || !parsed.projectId) {
-            throw new Error('Missing apiKey or projectId');
-          }
-          newConfig = { provider: 'firebase', ...parsed };
+          parsed = { provider: 'firebase', ...fbObj };
+        } catch (err) {
+          showToast('Could not parse Firebase JSON. Copy the {...} object.', 'error');
+          return;
         }
-
-        localStorage.setItem('gv_cloud_config', JSON.stringify(newConfig));
-        await window.LiveSyncBackend.init(newConfig);
-
-        if (window.LiveSyncBackend.mode === 'supabase' || window.LiveSyncBackend.mode === 'firebase') {
-          document.getElementById('firebaseConfigDrawer').classList.add('hidden');
-          if (liveRoomState.role === 'host' && liveRoomState.pin) {
-            hostNewLiveRoom();
-          }
-          showToast(`Connected to ${window.LiveSyncBackend.mode.toUpperCase()} Cloud!`, 'success');
-        } else {
-          showToast('Could not connect — verify your keys and try again.', 'error');
-        }
-      } catch (err) {
-        showToast('Invalid cloud configuration format.', 'error');
       }
+
+      localStorage.setItem('gv_cloud_config', JSON.stringify(parsed));
+      if (window.LiveSyncBackend) {
+        await window.LiveSyncBackend.init(parsed);
+        if (liveRoomState.role === 'host' && liveRoomState.pin) {
+          window.LiveSyncBackend.subscribeToRoom(liveRoomState.pin, () => {}, handlePlayersSnapshot);
+          renderHostQrCode(liveRoomState.pin);
+          broadcastLiveHostSnapshot();
+        } else if (liveRoomState.role === 'player' && liveRoomState.pin) {
+          window.LiveSyncBackend.subscribeToRoom(liveRoomState.pin, handleRoomSnapshotForPlayer, () => {});
+        }
+      }
+      updateFirebaseSyncStatusUI();
+      document.getElementById('firebaseConfigDrawer').classList.add('hidden');
+      playWinChime();
+      showToast(`Connected to ${selectedCloudProvider.toUpperCase()} Realtime! QR codes now work across phones!`, 'success');
     }
 
     async function clearSavedFirebaseConfig() {
       localStorage.removeItem('gv_cloud_config');
       localStorage.removeItem('gv_firebase_config');
-      document.getElementById('supabaseUrlInput').value = '';
-      document.getElementById('supabaseAnonKeyInput').value = '';
-      document.getElementById('firebaseConfigTextarea').value = '';
-      await window.LiveSyncBackend.init();
-      showToast('Reset to default cloud configuration.');
-    }
-
-    function updateFirebaseSyncStatusUI() {
-      const dot = document.getElementById('firebaseSyncStatusDot');
-      const text = document.getElementById('firebaseSyncStatusText');
-      if (!dot || !text || !window.LiveSyncBackend) return;
-      if (window.LiveSyncBackend.mode === 'supabase') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        text.textContent = 'Mode: Supabase Realtime Live (Zero-DB Broadcast)';
-        text.className = 'text-xs font-bold text-emerald-300';
-      } else if (window.LiveSyncBackend.mode === 'firebase') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        text.textContent = `Mode: Firebase Cloud Live (${window.LiveSyncBackend.activeConfig?.projectId || 'Connected'})`;
-        text.className = 'text-xs font-bold text-emerald-300';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        text.textContent = 'Mode: Same-Browser Local Sync';
-        text.className = 'text-xs font-bold text-slate-300';
+      if (window.LiveSyncBackend) {
+        await window.LiveSyncBackend.init();
+        if (liveRoomState.role === 'host' && liveRoomState.pin) {
+          window.LiveSyncBackend.subscribeToRoom(liveRoomState.pin, () => {}, handlePlayersSnapshot);
+          renderHostQrCode(liveRoomState.pin);
+          broadcastLiveHostSnapshot();
+        }
       }
+      updateFirebaseSyncStatusUI();
+      showToast('Reset to built-in Supabase Realtime.');
     }
 
-    function hostNewLiveRoom() {
-      const pin = String(Math.floor(100000 + Math.random() * 900000));
-      liveRoomState.role = 'host';
-      liveRoomState.pin = pin;
-      liveRoomState.players = [];
-      liveRoomState.lastHandledActionNonce = {};
-
-      document.getElementById('lobbyNotHostingBox').classList.add('hidden');
-      document.getElementById('lobbyActiveHostBox').classList.remove('hidden');
-      document.getElementById('liveHostPinDisplay').textContent = pin;
-
-      // Render QR Code
-      const qrContainer = document.getElementById('liveRoomQrContainer');
-      qrContainer.innerHTML = '';
+    function renderHostQrCode(pin) {
+      const container = document.getElementById('liveRoomQrContainer');
+      if (!container) return;
+      container.innerHTML = '';
       const joinUrl = getJoinUrlForPin(pin);
       if (typeof QRCode !== 'undefined') {
-        new QRCode(qrContainer, {
+        new QRCode(container, {
           text: joinUrl,
           width: 156,
           height: 156,
@@ -4046,47 +4852,73 @@
           correctLevel: QRCode.CorrectLevel.M
         });
       } else {
-        qrContainer.innerHTML = `<div class="p-4 text-xs font-bold text-slate-900">PIN: ${pin}</div>`;
+        container.innerHTML = `<div class="p-3 text-xs font-mono text-slate-900 break-all">${escapeHTML(joinUrl)}</div>`;
       }
+    }
 
-      updateLiveNavBadge();
-      renderConnectedPlayersGrid();
+    function hostNewLiveRoom() {
+      const pin = generateSixDigitPin();
+      liveRoomState.role = 'host';
+      liveRoomState.pin = pin;
+      liveRoomState.connectedPlayers = {};
+      liveRoomState.processedActionIds = new Set();
+
+      document.getElementById('lobbyNotHostingBox').classList.add('hidden');
+      document.getElementById('lobbyActiveHostBox').classList.remove('hidden');
+      document.getElementById('liveHostPinDisplay').textContent = pin;
+
+      const navLabel = document.getElementById('liveRoomNavLabel');
+      const navDot = document.getElementById('liveRoomDot');
+      if (navLabel) navLabel.textContent = `PIN: ${pin}`;
+      if (navDot) navDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+
+      renderHostQrCode(pin);
+      openLiveLobbyModal('host');
 
       if (window.LiveSyncBackend) {
-        window.LiveSyncBackend.subscribeToRoom(pin, () => {}, (playersList) => {
-          liveRoomState.players = playersList;
-          renderConnectedPlayersGrid();
-          processIncomingPlayerActions(playersList);
-        });
+        window.LiveSyncBackend.subscribeToRoom(pin, () => {}, handlePlayersSnapshot);
       }
 
+      clearInterval(liveRoomState.pollInterval);
+      liveRoomState.pollInterval = setInterval(() => {
+        if (liveRoomState.role === 'host') {
+          try {
+            const raw = localStorage.getItem(`gv_room_${pin}_players`);
+            if (raw) {
+              const map = JSON.parse(raw);
+              handlePlayersSnapshot(Object.values(map));
+            }
+          } catch (e) {}
+          broadcastLiveHostSnapshot();
+        }
+      }, 1500);
+
       broadcastLiveHostSnapshot();
-      openLiveLobbyModal('host');
       playWinChime();
-      showToast(`Live Room ${pin} created! Scan QR to join.`, 'success');
+      showToast(`Live Room ${pin} is ready! Scan QR or enter PIN to join.`, 'success');
     }
 
     function stopHostingLiveRoom() {
+      clearInterval(liveRoomState.pollInterval);
       if (window.LiveSyncBackend) window.LiveSyncBackend.unsubscribe();
       liveRoomState.role = 'none';
-      liveRoomState.pin = null;
-      liveRoomState.players = [];
+      liveRoomState.pin = '';
+      liveRoomState.connectedPlayers = {};
       document.getElementById('lobbyNotHostingBox').classList.remove('hidden');
       document.getElementById('lobbyActiveHostBox').classList.add('hidden');
-      updateLiveNavBadge();
+      document.getElementById('liveRoomNavLabel').textContent = 'Live Room / QR';
+      document.getElementById('liveRoomDot').className = 'w-2 h-2 rounded-full bg-slate-300';
       showToast('Live room ended.');
     }
 
     function copyLiveJoinLink() {
       if (!liveRoomState.pin) return;
-      const link = getJoinUrlForPin(liveRoomState.pin);
-      const temp = document.createElement('textarea');
-      temp.value = link;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('Join link copied to clipboard!', 'success');
+      const url = getJoinUrlForPin(liveRoomState.pin);
+      navigator.clipboard?.writeText(url).then(() => {
+        showToast('Copied player join link to clipboard!', 'success');
+      }).catch(() => {
+        showToast(`Share PIN: ${liveRoomState.pin}`, 'info');
+      });
     }
 
     function openSimulatorPlayerTab() {
@@ -4094,175 +4926,185 @@
       window.open(getJoinUrlForPin(liveRoomState.pin), '_blank');
     }
 
-    function updateLiveNavBadge() {
-      const dot = document.getElementById('liveRoomDot');
-      const label = document.getElementById('liveRoomNavLabel');
-      if (!dot || !label) return;
-      if (liveRoomState.role === 'host' && liveRoomState.pin) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = `PIN: ${liveRoomState.pin} (${liveRoomState.players.length})`;
-      } else if (liveRoomState.role === 'player' && liveRoomState.pin) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-        label.textContent = `Joined: ${liveRoomState.pin}`;
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
-        label.textContent = 'Live Room / QR';
-      }
-    }
+    function buildHostSnapshot() {
+      const activeGameKey = ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].includes(currentView)
+        ? currentView
+        : 'jeopardy';
+      const teams = (appState.gameTeams[activeGameKey]?.teams || []).map(t => ({
+        id: t.id,
+        name: t.name,
+        score: t.score,
+        color: t.color
+      }));
 
-    function renderConnectedPlayersGrid() {
-      updateLiveNavBadge();
-      const grid = document.getElementById('liveConnectedPlayersGrid');
-      const badge = document.getElementById('liveConnectedCountBadge');
-      if (!grid || !badge) return;
-
-      const list = liveRoomState.players || [];
-      badge.textContent = `${list.length} Player${list.length === 1 ? '' : 's'}`;
-
-      if (list.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-4 text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800/80">
-            Waiting for players to scan the QR code or enter the PIN...
-          </div>
-        `;
-        return;
+      const activeTeam = getActiveTeam(activeGameKey);
+      let brChoices = [];
+      if (brState.activeQuestion && Array.isArray(brState.activeQuestion.decoys) && brState.activeQuestion.decoys.length > 0) {
+        brChoices = [brState.activeQuestion.a, ...brState.activeQuestion.decoys].sort(() => Math.random() - 0.5);
       }
 
-      grid.innerHTML = list.map(p => {
-        const color = TEAM_COLORS[(p.teamIndex || 0) % TEAM_COLORS.length].hex;
-        return `
-          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
-            <div class="min-w-0 flex-1">
-              <span class="block text-xs font-extrabold text-white truncate">${escapeHTML(p.name || 'Player')}</span>
-              <span class="block text-[10px] text-slate-400">Team ${(p.teamIndex || 0) + 1}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+      return {
+        pin: liveRoomState.pin,
+        currentView,
+        activeTeamId: activeTeam ? activeTeam.id : null,
+        activeTeamName: activeTeam ? activeTeam.name : 'Team 1',
+        teams,
+        activeBuzzer: liveRoomState.activeBuzzer || null,
+        jeopardyActiveClue: jpState.activeClue
+          ? {
+              category: jpState.activeClue.category,
+              value: jpState.activeClue.clue.value,
+              question: jpState.activeClue.clue.q
+            }
+          : null,
+        boardRaceActive: !!brState.activeQuestion,
+        boardRaceQuestion: brState.activeQuestion ? brState.activeQuestion.q : '',
+        boardRaceChoices: brChoices,
+        scavengerTitle: scavState.title,
+        scavengerParagraph: scavState.paragraph,
+        scavengerTotalTargets: scavState.targetWords.length,
+        scavengerTimerRunning: scavState.isTimerRunning,
+        scavengerTimeLeft: scavState.timeLeft,
+        scavengerTeamProgress: Object.fromEntries(
+          teams.map((t, idx) => [idx, [...getScavengerTeamFoundSet(t.id)]])
+        ),
+        unscrambleCategory: unState.targetCategory,
+        unscrambleLetters: unState.pool.map(p => p.char),
+        unscrambleLength: unState.targetWord.length
+      };
     }
 
     function broadcastLiveHostSnapshot() {
-      if (liveRoomState.role !== 'host' || !liveRoomState.pin || !window.LiveSyncBackend) return;
+      if (liveRoomState.role !== 'host' || !liveRoomState.pin) return;
+      const snapshot = buildHostSnapshot();
+      if (window.LiveSyncBackend) {
+        window.LiveSyncBackend.publishRoomState(liveRoomState.pin, snapshot);
+      }
+    }
 
-      const gameKey = ['jeopardy', 'wheel', 'unscramble', 'boardrace'].includes(currentView) ? currentView : 'hub';
-      const teams = gameKey !== 'hub' ? getGameTeamState(gameKey).teams : [];
-      const activeTeam = gameKey !== 'hub' ? getActiveTeam(gameKey) : null;
+    function handlePlayersSnapshot(playersList) {
+      if (liveRoomState.role !== 'host') return;
+      const grid = document.getElementById('liveConnectedPlayersGrid');
+      const countBadge = document.getElementById('liveConnectedCountBadge');
 
-      // Build current interactive prompt for players
-      let prompt = { type: 'waiting', title: 'Watch the Host Screen!' };
+      const freshPlayers = playersList.filter(p => p && p.name);
+      if (countBadge) countBadge.textContent = `${freshPlayers.length} Player${freshPlayers.length === 1 ? '' : 's'}`;
 
-      if (currentView === 'jeopardy' && jpState.activeClue) {
-        prompt = {
-          type: 'jeopardy_buzz',
-          category: jpState.activeClue.category,
-          value: jpState.activeClue.clue.value,
-          question: jpState.activeClue.clue.q
-        };
-      } else if (currentView === 'wheel') {
-        prompt = {
-          type: 'wheel_spin',
-          activeTeamName: activeTeam ? activeTeam.name : 'Team 1',
-          isSpinning: isWheelSpinning
-        };
-      } else if (currentView === 'unscramble' && unState.targetWord) {
-        prompt = {
-          type: 'unscramble_guess',
-          category: unState.targetCategory,
-          scrambled: unState.pool.map(p => p.char).join(' '),
-          length: unState.targetWord.length
-        };
-      } else if (currentView === 'boardrace') {
-        if (brState.activeQuestion) {
-          const opts = Array.isArray(brState.activeQuestion.decoys) && brState.activeQuestion.decoys.length > 0
-            ? [brState.activeQuestion.a, ...brState.activeQuestion.decoys].sort()
-            : [];
-          prompt = {
-            type: 'boardrace_answer',
-            question: brState.activeQuestion.q,
-            options: opts,
-            roll: brState.currentRoll
-          };
+      if (grid) {
+        if (freshPlayers.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800/80">Waiting for players to scan the QR code or enter the PIN...</div>`;
         } else {
-          prompt = {
-            type: 'boardrace_roll',
-            activeTeamName: activeTeam ? activeTeam.name : 'Team 1'
-          };
+          grid.innerHTML = freshPlayers.map(p => {
+            const color = TEAM_COLORS[(p.teamIndex || 0) % TEAM_COLORS.length].hex;
+            return `
+              <div class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                <span class="text-xs font-bold text-white truncate">${escapeHTML(p.name)}</span>
+                <span class="text-[10px] font-semibold text-slate-400 ml-auto">T${(p.teamIndex || 0) + 1}</span>
+              </div>
+            `;
+          }).join('');
         }
       }
 
-      window.LiveSyncBackend.publishRoomState(liveRoomState.pin, {
-        pin: liveRoomState.pin,
-        currentView,
-        teams,
-        prompt
-      });
-    }
+      // Process incoming player controller actions (Buzz-in, Scavenger word, Wheel spin, Unscramble, Board Race)
+      freshPlayers.forEach(p => {
+        if (!p.actionId || liveRoomState.processedActionIds.has(p.actionId)) return;
+        liveRoomState.processedActionIds.add(p.actionId);
 
-    function processIncomingPlayerActions(playersList) {
-      if (liveRoomState.role !== 'host') return;
-      playersList.forEach(player => {
-        if (!player.action || !player.action.nonce) return;
-        if (liveRoomState.lastHandledActionNonce[player.id] === player.action.nonce) return;
-        liveRoomState.lastHandledActionNonce[player.id] = player.action.nonce;
+        const tIdx = p.teamIndex || 0;
+        const teamColor = TEAM_COLORS[tIdx % TEAM_COLORS.length].hex;
 
-        const act = player.action;
-        const gameKey = ['jeopardy', 'wheel', 'unscramble', 'boardrace'].includes(currentView) ? currentView : null;
-
-        // Ensure host has enough teams for player's chosen teamIndex
-        if (gameKey) {
-          const teamState = getGameTeamState(gameKey);
-          while (teamState.teams.length <= act.teamIndex && teamState.teams.length < MAX_TEAMS_PER_GAME) {
-            addTeamToGame(gameKey);
-          }
-        }
-
-        if (act.kind === 'JEOPARDY_BUZZ' && currentView === 'jeopardy' && jpState.activeClue) {
+        if (p.actionType === 'BUZZ') {
           const teamState = getGameTeamState('jeopardy');
-          const targetTeam = teamState.teams[act.teamIndex] || teamState.teams[0];
-          jpState.modalSelectedTeamId = targetTeam.id;
-          revealJeopardyAnswer();
-          playTone(880, 'triangle', 0.18, 0.2);
-          showToast(`🔔 ${player.name} (${targetTeam.name}) BUZZED IN!`, 'success');
-        } else if (act.kind === 'WHEEL_SPIN' && currentView === 'wheel' && !isWheelSpinning) {
-          showToast(`🎡 ${player.name} spun the wheel remotely!`, 'info');
+          while (teamState.teams.length <= tIdx && teamState.teams.length < MAX_TEAMS_PER_GAME) {
+            addTeamToGame('jeopardy');
+          }
+          const targetTeam = teamState.teams[tIdx] || teamState.teams[0];
+          const buzzEntry = {
+            playerId: p.id || p.playerId || p.name,
+            playerName: p.name,
+            teamIndex: tIdx,
+            teamName: targetTeam ? targetTeam.name : `Team ${tIdx + 1}`,
+            teamColor: targetTeam ? targetTeam.color : teamColor,
+            timestamp: Date.now()
+          };
+
+          if (!liveRoomState.activeBuzzer) {
+            liveRoomState.activeBuzzer = buzzEntry;
+            liveRoomState.buzzQueue = [buzzEntry];
+            if (targetTeam) {
+              jpState.modalSelectedTeamId = targetTeam.id;
+              const idx = teamState.teams.findIndex(t => t.id === targetTeam.id);
+              if (idx !== -1) setActiveGameTeam('jeopardy', idx);
+              if (!document.getElementById('jpModalScoringStep').classList.contains('hidden')) {
+                renderJeopardyModalTeamControls();
+              }
+            }
+            renderJeopardyBuzzerUI();
+            broadcastLiveHostSnapshot();
+            playTone(880, 'triangle', 0.16, 0.18);
+            showToast(`🔔 ${p.name} (${buzzEntry.teamName}) BUZZED IN FIRST!`, 'success');
+          } else if (!liveRoomState.buzzQueue.some(q => q.playerId === buzzEntry.playerId)) {
+            liveRoomState.buzzQueue.push(buzzEntry);
+            renderJeopardyBuzzerUI();
+            broadcastLiveHostSnapshot();
+          }
+        } else if (p.actionType === 'SCAVENGER_WORD' && p.actionValue) {
+          const teamState = getGameTeamState('scavenger');
+          while (teamState.teams.length <= tIdx && teamState.teams.length < MAX_TEAMS_PER_GAME) {
+            addTeamToGame('scavenger');
+          }
+          const targetTeam = teamState.teams[tIdx] || teamState.teams[0];
+          claimScavengerWord(p.actionValue, targetTeam ? targetTeam.id : null, p.name);
+        } else if (p.actionType === 'SPIN_WHEEL') {
+          if (currentView !== 'wheel') navigateTo('wheel');
           spinWheel();
-        } else if (act.kind === 'UNSCRAMBLE_GUESS' && currentView === 'unscramble') {
-          const guess = sanitizeUnscrambleWord(act.guess);
-          if (guess === unState.targetWord) {
+          showToast(`🎡 ${p.name} spun the wheel!`, 'info');
+        } else if (p.actionType === 'UNSCRAMBLE_GUESS' && p.actionValue) {
+          const guess = sanitizeUnscrambleWord(p.actionValue);
+          if (guess && guess === unState.targetWord) {
             const teamState = getGameTeamState('unscramble');
-            const targetTeam = teamState.teams[act.teamIndex] || teamState.teams[0];
-            const pts = 100 + unState.streak * 20;
-            adjustTeamScore('unscramble', targetTeam.id, pts);
+            while (teamState.teams.length <= tIdx && teamState.teams.length < MAX_TEAMS_PER_GAME) {
+              addTeamToGame('unscramble');
+            }
+            const targetTeam = teamState.teams[tIdx] || teamState.teams[0];
+            const points = 100 + unState.streak * 20;
+            adjustTeamScore('unscramble', targetTeam.id, points);
             unState.streak += 1;
             updateUnscrambleStatsUI();
             playWinChime();
-            showToast(`📱 ${player.name} (${targetTeam.name}) solved "${guess}"! +${pts} pts`, 'success');
+            showToast(`🔤 ${p.name} (${targetTeam.name}) solved "${guess}"! +${points} pts`, 'success');
             startNewWord(true);
             broadcastLiveHostSnapshot();
-          } else {
-            showToast(`📱 ${player.name} guessed "${guess}" — not quite!`, 'error');
           }
-        } else if (act.kind === 'BOARDRACE_ROLL' && currentView === 'boardrace' && !brState.isRolling && !brState.isMoving && !brState.activeQuestion) {
-          showToast(`🎲 ${player.name} rolled the dice!`, 'info');
-          rollBoardRaceDice();
-        } else if (act.kind === 'BOARDRACE_ANSWER' && currentView === 'boardrace' && brState.activeQuestion) {
-          const isRight = act.answer === brState.activeQuestion.a;
-          showToast(`📱 ${player.name} answered "${act.answer}"!`, isRight ? 'success' : 'error');
-          resolveBoardRaceQuestion(isRight);
+        } else if (p.actionType === 'BOARD_ANSWER' && p.actionValue) {
+          if (brState.activeQuestion) {
+            const isRight = String(p.actionValue).trim().toLowerCase() === brState.activeQuestion.a.trim().toLowerCase();
+            resolveBoardRaceQuestion(isRight);
+          }
         }
       });
     }
 
-    /* --- PLAYER DEVICE CONTROLLER FLOW --- */
+    function handleLocalRoomMessage(msg) {
+      if (!msg || !msg.pin) return;
+      if (liveRoomState.role === 'host' && msg.pin === liveRoomState.pin && msg.type === 'PLAYER_ACTION') {
+        handlePlayersSnapshot([{ id: msg.playerId, ...msg.payload }]);
+      } else if (liveRoomState.role === 'player' && msg.pin === liveRoomState.pin && msg.type === 'ROOM_STATE') {
+        handleRoomSnapshotForPlayer(msg.payload);
+      }
+    }
+
+    /* --- PLAYER CONTROLLER MODE (PHONE / SECOND TAB) --- */
     function joinLiveRoomAsPlayer(e) {
-      e.preventDefault();
-      const pin = document.getElementById('joinRoomPinInput').value.trim();
-      const name = document.getElementById('joinPlayerNameInput').value.trim() || 'Player';
+      if (e) e.preventDefault();
+      const pin = (document.getElementById('joinRoomPinInput').value || '').trim().toUpperCase();
+      const name = (document.getElementById('joinPlayerNameInput').value || '').trim() || 'Player';
       const teamIndex = parseInt(document.getElementById('joinPlayerTeamSelect').value, 10) || 0;
 
       if (pin.length < 4) {
-        showToast('Enter a valid 6-digit Room PIN.', 'error');
+        showToast('Enter a valid Room PIN.', 'error');
         return;
       }
 
@@ -4272,51 +5114,37 @@
       liveRoomState.teamIndex = teamIndex;
 
       closeLiveLobbyModal();
-      updateLiveNavBadge();
       openPlayerControllerOverlay();
 
-      window.onSupabasePlayerSubscribed = () => {
+      if (window.LiveSyncBackend) {
+        window.LiveSyncBackend.subscribeToRoom(pin, handleRoomSnapshotForPlayer, () => {});
         window.LiveSyncBackend.sendPlayerAction(pin, liveRoomState.playerId, {
           name,
           teamIndex,
           joinedAt: Date.now()
         });
-      };
+      }
 
-      // Subscribe to host room updates
-      window.LiveSyncBackend.subscribeToRoom(pin, (roomData) => {
-        liveRoomState.latestHostRoom = roomData;
-        renderPlayerControllerStage(roomData);
-      }, () => {});
-
-      // Announce presence to host (for Firebase & Local channels immediately)
-      window.LiveSyncBackend.sendPlayerAction(pin, liveRoomState.playerId, {
-        name,
-        teamIndex,
-        joinedAt: Date.now()
-      });
-
-      // Check localStorage fallback immediately
-      try {
-        const cached = localStorage.getItem(`gv_room_${pin}`);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          liveRoomState.latestHostRoom = parsed;
-          renderPlayerControllerStage(parsed);
+      clearInterval(liveRoomState.pollInterval);
+      liveRoomState.pollInterval = setInterval(() => {
+        if (liveRoomState.role === 'player') {
+          try {
+            const raw = localStorage.getItem(`gv_room_${pin}`);
+            if (raw) handleRoomSnapshotForPlayer(JSON.parse(raw));
+          } catch (err) {}
         }
-      } catch (err) {}
+      }, 1000);
 
       playWinChime();
-      showToast(`Joined Room ${pin} as ${name}!`, 'success');
     }
 
     function leaveLiveRoom() {
+      clearInterval(liveRoomState.pollInterval);
       if (window.LiveSyncBackend) window.LiveSyncBackend.unsubscribe();
       liveRoomState.role = 'none';
-      liveRoomState.pin = null;
+      liveRoomState.pin = '';
       document.getElementById('playerControllerView').classList.add('hidden');
-      updateLiveNavBadge();
-      showToast('Left live room.');
+      showToast('Disconnected from live room.');
     }
 
     function openPlayerControllerOverlay() {
@@ -4327,203 +5155,240 @@
       document.getElementById('playerCtrlName').textContent = liveRoomState.playerName;
       document.getElementById('playerCtrlTeam').textContent = `Team ${liveRoomState.teamIndex + 1}`;
       document.getElementById('playerCtrlRoomBadge').textContent = `PIN: ${liveRoomState.pin}`;
-      renderPlayerControllerStage(liveRoomState.latestHostRoom);
+
+      renderPlayerControllerStage({ currentView: 'hub', teams: [] });
     }
 
-    function sendControllerAction(kind, extra = {}) {
+    function sendControllerAction(actionType, actionValue = '') {
       if (liveRoomState.role !== 'player' || !liveRoomState.pin) return;
-      playTone(680, 'triangle', 0.1, 0.14);
-      window.LiveSyncBackend.sendPlayerAction(liveRoomState.pin, liveRoomState.playerId, {
-        name: liveRoomState.playerName,
-        teamIndex: liveRoomState.teamIndex,
-        action: {
-          nonce: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          kind,
+      const actionId = `${liveRoomState.playerId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      if (window.LiveSyncBackend) {
+        window.LiveSyncBackend.sendPlayerAction(liveRoomState.pin, liveRoomState.playerId, {
+          name: liveRoomState.playerName,
           teamIndex: liveRoomState.teamIndex,
-          ...extra
-        }
-      });
-      showToast('Sent to host screen!', 'success');
+          actionId,
+          actionType,
+          actionValue
+        });
+      }
+      playTone(640, 'triangle', 0.08, 0.12);
     }
 
-    function renderPlayerControllerStage(roomData) {
+    function handleRoomSnapshotForPlayer(snap) {
+      if (!snap || liveRoomState.role !== 'player') return;
+      liveRoomState.latestHostSnapshot = snap;
+
+      const teamObj = Array.isArray(snap.teams) ? snap.teams[liveRoomState.teamIndex] : null;
+      if (teamObj) {
+        document.getElementById('playerCtrlTeam').textContent = teamObj.name;
+        document.getElementById('playerCtrlColorDot').style.backgroundColor = teamObj.color;
+        document.getElementById('playerCtrlScore').textContent =
+          snap.currentView === 'jeopardy' ? `$${teamObj.score.toLocaleString()}` : `${teamObj.score} pts`;
+      }
+
+      renderPlayerControllerStage(snap);
+    }
+
+    function renderPlayerControllerStage(snap) {
       const stage = document.getElementById('playerCtrlStage');
-      const scoreEl = document.getElementById('playerCtrlScore');
       if (!stage) return;
 
-      if (!roomData || !roomData.prompt) {
+      // Avoid overwriting input field while player is actively typing
+      const activeEl = document.activeElement;
+      if (activeEl && stage.contains(activeEl) && activeEl.tagName === 'INPUT') return;
+
+      if (snap.currentView === 'scavenger' && snap.scavengerParagraph) {
+        const myFoundList = (snap.scavengerTeamProgress && snap.scavengerTeamProgress[liveRoomState.teamIndex]) || [];
+        const myFoundSet = new Set(myFoundList);
+        const totalTargets = snap.scavengerTotalTargets || 0;
+        const clockStr = typeof snap.scavengerTimeLeft === 'number' ? formatTimerClock(snap.scavengerTimeLeft) : '01:30';
+        const tokens = snap.scavengerParagraph.split(/(\s+)/);
+
+        const passageHTML = tokens.map(token => {
+          if (/^\s+$/.test(token)) return token;
+          const norm = normalizeHuntWord(token);
+          const alreadyFound = norm && myFoundSet.has(norm);
+          if (alreadyFound) {
+            return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-lg bg-emerald-500/30 border-b-2 border-emerald-400 text-white font-extrabold">${escapeHTML(token)}</span>`;
+          }
+          // Every word looks identical and tapping wrong words does nothing visually or audibly
+          return `<button type="button" onclick="triggerPlayerScavengerTap('${escapeHTML(norm).replace(/'/g, "\\'")}')" class="inline px-0.5 rounded text-slate-100 focus:outline-none">${escapeHTML(token)}</button>`;
+        }).join('');
+
         stage.innerHTML = `
-          <div class="text-5xl animate-pulse">📱</div>
-          <h3 class="text-2xl font-display font-black text-white">You're In!</h3>
-          <p class="text-sm text-slate-400">Waiting for the host to pick a game on the main screen...</p>
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold uppercase">🔍 ${escapeHTML(snap.scavengerTitle || 'Scavenger Hunt')}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 font-display font-black text-xs ${snap.scavengerTimeLeft <= 10 ? 'text-rose-400 animate-pulse' : 'text-amber-300'}">⏱️ ${clockStr}</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-display font-black text-xs text-emerald-300">${myFoundSet.size}/${totalTargets}</span>
+            </div>
+          </div>
+
+          <div class="w-full text-left text-base sm:text-lg leading-relaxed bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 select-none max-h-[46vh] overflow-y-auto">
+            ${passageHTML}
+          </div>
+
+          <form onsubmit="submitPlayerScavengerWord(event)" class="w-full flex gap-2">
+            <input id="playerScavInput" type="text" maxlength="40" placeholder="Or type spotted word..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-base font-bold text-white" />
+            <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-sky-600 text-slate-950 font-display font-black text-sm shadow-lg">Claim</button>
+          </form>
         `;
         return;
       }
 
-      if (Array.isArray(roomData.teams) && roomData.teams[liveRoomState.teamIndex]) {
-        const myTeam = roomData.teams[liveRoomState.teamIndex];
-        document.getElementById('playerCtrlTeam').textContent = myTeam.name;
-        scoreEl.textContent = roomData.currentView === 'jeopardy'
-          ? `$${myTeam.score.toLocaleString()}`
-          : roomData.currentView === 'boardrace'
-            ? `Tile ${myTeam.score}`
-            : `${myTeam.score} pts`;
+      if (snap.currentView === 'wheel') {
+        stage.innerHTML = `
+          <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-extrabold uppercase">🎡 Spin the Wheel</span>
+          <h3 class="text-2xl font-display font-black text-white">Tap to Spin the Big Screen Wheel!</h3>
+          <button onclick="sendControllerAction('SPIN_WHEEL')" class="w-48 h-48 rounded-full bg-gradient-to-br from-pink-500 via-rose-600 to-amber-500 border-8 border-white/20 shadow-[0_0_50px_rgba(236,72,153,0.5)] font-display font-black text-2xl text-white active:scale-95 transition-transform">
+            SPIN!
+          </button>
+        `;
+        return;
       }
 
-      const p = roomData.prompt;
-      if (p.type === 'jeopardy_buzz') {
+      if (snap.currentView === 'unscramble') {
         stage.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs font-extrabold uppercase">${escapeHTML(p.category)} • $${p.value}</span>
-          <p class="text-lg font-bold text-white">${escapeHTML(p.question)}</p>
-          <button onclick="sendControllerAction('JEOPARDY_BUZZ')" class="w-48 h-48 rounded-full bg-gradient-to-b from-rose-500 to-red-700 border-8 border-rose-300/40 shadow-[0_0_50px_rgba(244,63,94,0.6)] active:scale-95 transition-transform flex flex-col items-center justify-center text-white font-display font-black text-3xl tracking-wider">
-            <span>🔔</span>
-            <span>BUZZ!</span>
-          </button>
-        `;
-      } else if (p.type === 'wheel_spin') {
-        stage.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40 text-xs font-extrabold uppercase">Spin the Wheel</span>
-          <h3 class="text-2xl font-display font-black text-white">Turn: ${escapeHTML(p.activeTeamName)}</h3>
-          <button onclick="sendControllerAction('WHEEL_SPIN')" class="w-44 h-44 rounded-full bg-gradient-to-br from-pink-500 via-rose-600 to-amber-500 border-4 border-amber-300 shadow-2xl active:scale-95 transition-transform text-white font-display font-black text-2xl">
-            🎡 SPIN!
-          </button>
-        `;
-      } else if (p.type === 'unscramble_guess') {
-        stage.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold uppercase">${escapeHTML(p.category)} • ${p.length} Letters</span>
-          <div class="font-display font-black text-2xl tracking-widest text-emerald-300 bg-slate-900 px-4 py-3 rounded-2xl border border-slate-800">${escapeHTML(p.scrambled)}</div>
-          <form onsubmit="event.preventDefault(); sendControllerAction('UNSCRAMBLE_GUESS', { guess: this.wordInput.value }); this.wordInput.value='';" class="w-full space-y-3">
-            <input name="wordInput" type="text" required maxlength="24" placeholder="Type unscrambled word..." class="w-full px-4 py-3.5 rounded-xl bg-slate-900 border-2 border-emerald-500/50 text-center font-display font-black text-xl uppercase text-white focus:outline-none" />
-            <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black text-base">Submit Word ✓</button>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold uppercase">🔤 Unscramble (${escapeHTML(snap.unscrambleCategory || 'Word')})</span>
+          <h3 class="text-xl font-bold text-white">Unscramble the ${snap.unscrambleLength || ''}-letter word!</h3>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${(snap.unscrambleLetters || []).map(ch => `<span class="w-9 h-10 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center font-display font-black text-lg text-emerald-300">${escapeHTML(ch)}</span>`).join('')}
+          </div>
+          <form onsubmit="submitPlayerUnscrambleGuess(event)" class="w-full space-y-3">
+            <input id="playerUnscrambleInput" type="text" required maxlength="24" placeholder="Type unscrambled word..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-emerald-400 focus:outline-none text-center text-xl font-black uppercase tracking-widest text-white" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black text-base shadow-lg">Submit Word ✓</button>
           </form>
         `;
-      } else if (p.type === 'boardrace_roll') {
+        return;
+      }
+
+      if (snap.currentView === 'boardrace' && snap.boardRaceActive && Array.isArray(snap.boardRaceChoices) && snap.boardRaceChoices.length > 0) {
         stage.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold uppercase">Trivia Board Race</span>
-          <h3 class="text-2xl font-display font-black text-white">${escapeHTML(p.activeTeamName)}'s Turn</h3>
-          <button onclick="sendControllerAction('BOARDRACE_ROLL')" class="w-44 h-44 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 border-4 border-white/40 shadow-2xl active:scale-95 transition-transform text-slate-950 font-display font-black text-2xl">
-            🎲 ROLL
-          </button>
+          <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold uppercase">🎲 Board Race Challenge</span>
+          <h3 class="text-lg font-bold text-white">${escapeHTML(snap.boardRaceQuestion)}</h3>
+          <div class="w-full grid grid-cols-1 gap-2.5">
+            ${snap.boardRaceChoices.map((c, idx) => `
+              <button onclick="triggerPlayerBoardAnswer('${escapeHTML(c).replace(/'/g, "\\'")}')" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-amber-500/25 border-2 border-slate-700 hover:border-amber-400 text-white font-bold text-base active:scale-95 transition-all">
+                ${String.fromCharCode(65 + idx)}. ${escapeHTML(c)}
+              </button>
+            `).join('')}
+          </div>
         `;
-      } else if (p.type === 'boardrace_answer') {
-        const kahootColors = [
-          'bg-rose-600 hover:bg-rose-500 border-rose-400',
-          'bg-blue-600 hover:bg-blue-500 border-blue-400',
-          'bg-amber-500 hover:bg-amber-400 border-amber-300 text-slate-950',
-          'bg-emerald-600 hover:bg-emerald-500 border-emerald-400'
-        ];
-        const shapes = ['▲', '◆', '●', '■'];
-        stage.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase">Rolled ${p.roll} • Answer for 2×!</span>
-          <p class="text-base sm:text-lg font-bold text-white">${escapeHTML(p.question)}</p>
-          ${p.options && p.options.length > 0 ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-              ${p.options.map((opt, idx) => `
-                <button onclick="sendControllerAction('BOARDRACE_ANSWER', { answer: '${escapeHTML(opt).replace(/'/g, "\\'")}' })"
-                        class="p-4 rounded-2xl border-2 font-extrabold text-sm flex items-center gap-3 text-left shadow-lg active:scale-95 transition-transform ${kahootColors[idx % 4]}">
-                  <span class="text-lg">${shapes[idx % 4]}</span>
-                  <span>${escapeHTML(opt)}</span>
-                </button>
-              `).join('')}
-            </div>
-          ` : `<p class="text-xs text-slate-400">Answer aloud to the host!</p>`}
-        `;
-      } else {
-        stage.innerHTML = `
-          <div class="text-5xl">👀</div>
-          <h3 class="text-2xl font-display font-black text-white">Watch the Host Screen!</h3>
-          <p class="text-sm text-slate-400">Your controller buttons will appear automatically when a question or spin is active.</p>
-        `;
+        return;
+      }
+
+      const buzzBannerHTML = snap.activeBuzzer
+        ? `<div style="border-color:${snap.activeBuzzer.teamColor}" class="w-full p-3 rounded-2xl bg-slate-900 border-2 text-xs font-extrabold text-white">
+             🔔 <span style="color:${snap.activeBuzzer.teamColor}">${escapeHTML(snap.activeBuzzer.playerName)}</span> (${escapeHTML(snap.activeBuzzer.teamName)}) Buzzed First!
+           </div>`
+        : '';
+
+      // Default / Jeopardy / Waiting Big Buzzer Controller
+      stage.innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-extrabold uppercase">
+          ${snap.currentView === 'jeopardy' ? '🏆 Jeopardy Buzzer' : '🎮 Live Game Controller'}
+        </span>
+        ${buzzBannerHTML}
+        ${snap.jeopardyActiveClue
+          ? `<div class="p-4 rounded-2xl bg-blue-950/70 border border-blue-500/40 w-full">
+               <span class="text-[11px] font-bold uppercase text-amber-300">${escapeHTML(snap.jeopardyActiveClue.category)} • $${snap.jeopardyActiveClue.value}</span>
+               <p class="text-sm sm:text-base font-bold text-white mt-1">${escapeHTML(snap.jeopardyActiveClue.question)}</p>
+             </div>`
+          : `<p class="text-sm text-slate-400">Hit the buzzer below when you're ready to answer!</p>`
+        }
+        <button onclick="triggerPlayerBuzz()" class="w-52 h-52 rounded-full bg-gradient-to-b from-rose-500 to-red-700 border-8 border-rose-300/30 shadow-[0_12px_45px_rgba(244,63,94,0.55)] font-display font-black text-3xl tracking-wider text-white active:scale-90 transition-transform">
+          BUZZ!
+        </button>
+      `;
+    }
+
+    function triggerPlayerBuzz() {
+      sendControllerAction('BUZZ', 'BUZZED');
+      showToast('🔔 Buzzed in!', 'success');
+    }
+
+    function triggerPlayerScavengerTap(normWord) {
+      if (!normWord || liveRoomState.role !== 'player' || !liveRoomState.pin) return;
+      const actionId = `${liveRoomState.playerId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      if (window.LiveSyncBackend) {
+        window.LiveSyncBackend.sendPlayerAction(liveRoomState.pin, liveRoomState.playerId, {
+          name: liveRoomState.playerName,
+          teamIndex: liveRoomState.teamIndex,
+          actionId,
+          actionType: 'SCAVENGER_WORD',
+          actionValue: normWord
+        });
       }
     }
 
-    // Handle same-browser BroadcastChannel messages for local testing across tabs
-    window.handleLocalRoomMessage = function (msg) {
-      if (!msg || !msg.pin || msg.pin !== liveRoomState.pin) return;
-      if (msg.type === 'ROOM_STATE' && liveRoomState.role === 'player') {
-        liveRoomState.latestHostRoom = msg.payload;
-        renderPlayerControllerStage(msg.payload);
-      } else if (msg.type === 'PLAYER_ACTION' && liveRoomState.role === 'host') {
-        const existingIdx = liveRoomState.players.findIndex(p => p.id === msg.playerId);
-        const updatedPlayer = { id: msg.playerId, ...(liveRoomState.players[existingIdx] || {}), ...msg.payload };
-        if (existingIdx >= 0) {
-          liveRoomState.players[existingIdx] = updatedPlayer;
-        } else {
-          liveRoomState.players.push(updatedPlayer);
-        }
-        renderConnectedPlayersGrid();
-        processIncomingPlayerActions([updatedPlayer]);
-      }
-    };
+    function submitPlayerScavengerWord(e) {
+      e.preventDefault();
+      const inp = document.getElementById('playerScavInput');
+      if (!inp || !inp.value.trim()) return;
+      sendControllerAction('SCAVENGER_WORD', inp.value.trim());
+      inp.value = '';
+    }
+
+    function submitPlayerUnscrambleGuess(e) {
+      e.preventDefault();
+      const inp = document.getElementById('playerUnscrambleInput');
+      if (!inp || !inp.value.trim()) return;
+      sendControllerAction('UNSCRAMBLE_GUESS', inp.value.trim());
+      inp.value = '';
+      showToast('Submitted word guess!', 'info');
+    }
+
+    function triggerPlayerBoardAnswer(choice) {
+      sendControllerAction('BOARD_ANSWER', choice);
+      showToast(`Selected "${choice}"!`, 'info');
+    }
 
     window.onLiveBackendReady = function () {
       updateFirebaseSyncStatusUI();
-      // Auto-open Join tab if URL contains ?joinPin=123456 (from scanning QR code)
-      const params = new URLSearchParams(window.location.search);
-      const joinPin = params.get('joinPin');
-      if (joinPin) {
-        document.getElementById('joinRoomPinInput').value = joinPin.slice(0, 6);
-        openLiveLobbyModal('join');
+      if (liveRoomState.role === 'host' && liveRoomState.pin) {
+        window.LiveSyncBackend.subscribeToRoom(liveRoomState.pin, () => {}, handlePlayersSnapshot);
+        renderHostQrCode(liveRoomState.pin);
+        broadcastLiveHostSnapshot();
+      } else if (liveRoomState.role === 'player' && liveRoomState.pin) {
+        window.LiveSyncBackend.subscribeToRoom(liveRoomState.pin, handleRoomSnapshotForPlayer, () => {});
       }
     };
 
-    /* ========================================================================
-       7. CONFETTI CELEBRATION PARTICLE SYSTEM
-       ======================================================================== */
-    let confettiParticles = [];
-    function launchConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#ec4899', '#6366f1', '#fbbf24', '#10b981', '#38bdf8'];
-      confettiParticles = Array.from({ length: 95 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        size: 6 + Math.random() * 6,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        vx: (Math.random() - 0.5) * 5,
-        vy: 3 + Math.random() * 5,
-        rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 10
-      }));
-      requestAnimationFrame(updateConfetti);
-    }
-
-    function updateConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rot * Math.PI) / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-        ctx.restore();
-      });
-
-      confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 30);
-      if (confettiParticles.length > 0) {
-        requestAnimationFrame(updateConfetti);
+    window.onSupabasePlayerSubscribed = function () {
+      if (liveRoomState.role === 'player' && liveRoomState.pin) {
+        window.LiveSyncBackend.sendPlayerAction(liveRoomState.pin, liveRoomState.playerId, {
+          name: liveRoomState.playerName,
+          teamIndex: liveRoomState.teamIndex,
+          joinedAt: Date.now()
+        });
       }
+    };
+
+    function checkUrlAutoJoinParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const joinPin = params.get('join');
+        if (joinPin) {
+          openLiveLobbyModal('join');
+          const pinInput = document.getElementById('joinRoomPinInput');
+          if (pinInput) pinInput.value = joinPin.toUpperCase();
+        }
+      } catch (e) {}
     }
 
     /* ========================================================================
-       8. BOOTSTRAP ON WINDOW LOAD
+       10. BOOTSTRAP APPLICATION ON LOAD
        ======================================================================== */
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
       loadAppState();
       initJeopardy();
       initWheel();
       initUnscramble();
       initBoardRace();
+      initScavengerHunt();
       navigateTo('hub');
-    };
+      checkUrlAutoJoinParam();
+    });
   </script>
 </body>
 </html>
