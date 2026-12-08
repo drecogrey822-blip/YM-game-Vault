@@ -203,13 +203,13 @@
 
   <!-- Live Player Controller Overlay (Shown on phones/tabs when joined as a Player) -->
   <div id="playerControllerView" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between p-4 sm:p-8 overflow-y-auto">
-    <!-- Top Player Status Header -->
+    <!-- Top Player & Team Status Header -->
     <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <span id="playerCtrlColorDot" class="w-4 h-4 rounded-full ring-2 ring-white/30"></span>
+      <div class="flex items-center gap-3">
+        <span id="playerCtrlColorDot" class="w-5 h-5 rounded-full ring-2 ring-white/40 shrink-0"></span>
         <div>
-          <span id="playerCtrlName" class="font-display font-black text-lg text-white block leading-none">Player</span>
-          <span id="playerCtrlTeam" class="text-xs font-bold text-slate-400">Team 1</span>
+          <span id="playerCtrlTeam" class="font-display font-black text-lg sm:text-xl text-white block leading-tight">Team 1</span>
+          <span id="playerCtrlName" class="text-[11px] font-semibold text-slate-400">You: Player</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -223,17 +223,17 @@
       <!-- Populated dynamically based on host's current game & active question -->
     </div>
 
-    <!-- Bottom Score Footer -->
+    <!-- Bottom Team Score Footer -->
     <div class="border-t border-slate-800 pt-3.5 flex items-center justify-between text-xs text-slate-400 shrink-0">
-      <span>Connected Live to Host</span>
-      <span id="playerCtrlScore" class="font-display font-black text-base text-amber-400">0 pts</span>
+      <span>Playing for <strong id="playerCtrlFooterTeam" class="text-slate-200">Team 1</strong></span>
+      <span id="playerCtrlScore" class="font-display font-black text-lg text-amber-400">0 pts</span>
     </div>
   </div>
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- Global Main-Screen Live Buzzer Spotlight Banner (Visible across all views whenever a player buzzes in) -->
+    <!-- Global Main-Screen Live Buzzer Spotlight Banner (Displays ONLY Team Name & Color) -->
     <div id="globalBuzzerSpotlight" class="hidden mb-6 rounded-2xl border-2 p-4 sm:p-5 bg-slate-900/95 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
       <div class="flex items-center gap-3.5">
         <div id="globalBuzzAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0 animate-bounce">
@@ -241,11 +241,11 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ Live Buzzer Winner</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ Live Team Buzzer</span>
             <span id="globalBuzzQueueText" class="text-xs font-semibold text-slate-400"></span>
           </div>
           <h3 id="globalBuzzHeadline" class="text-xl sm:text-2xl font-display font-black text-white mt-0.5">
-            Player (Team 1) Buzzed In!
+            Team 1 Buzzed In!
           </h3>
         </div>
       </div>
@@ -265,20 +265,20 @@
         <div class="relative z-10 max-w-2xl space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Kahoot-Style QR Multiplayer Enabled
+            Team-Based QR Multiplayer Enabled
           </div>
           <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
             Ready to Play? Pick Your Challenge.
           </h1>
           <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Host any game on the big screen and let friends scan a <strong>QR Code</strong> or enter a <strong>6-digit Room PIN</strong> on their phones to buzz in, hunt words, and spin!
+            Host any game on the big screen and let participants scan a <strong>QR Code</strong> or enter a <strong>6-digit Room PIN</strong> to join their team! Multiple members can join each team while the main screen showcases team scores.
           </p>
           <div class="pt-2 flex flex-wrap items-center gap-3">
             <button onclick="hostNewLiveRoom()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-sm shadow-lg shadow-fuchsia-600/30 transition-all">
               📡 Host Live QR Room
             </button>
             <button onclick="openLiveLobbyModal('join')" class="px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-bold text-sm border border-slate-700 transition-all">
-              📱 Join with PIN / QR
+              📱 Join Team with PIN / QR
             </button>
           </div>
         </div>
@@ -291,7 +291,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-2xl font-bold text-white">Featured & Saved Games</h2>
-          <p class="text-sm text-slate-400">Progress and high scores are automatically saved to your browser.</p>
+          <p class="text-sm text-slate-400">Progress, custom team names, and high scores are automatically saved to your browser.</p>
         </div>
         <button onclick="openAddGameModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all shadow-sm">
           <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -317,11 +317,11 @@
             <div>
               <h3 class="text-xl font-extrabold text-white group-hover:text-blue-300 transition-colors">Jeopardy!</h3>
               <p class="text-slate-400 text-sm mt-1.5 leading-relaxed">
-                5 categories, 25 clues from $100 to $500. Play solo or face off in Team 1 vs Team 2 mode with full score tracking.
+                5 categories, 25 clues from 100 to 500 pts. Play solo or face off in Team 1 vs Team 2 mode with full score tracking.
               </p>
             </div>
             <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <span>High Score: <strong id="hub-jeopardy-best" class="text-amber-400 font-bold">$0</strong></span>
+              <span>High Score: <strong id="hub-jeopardy-best" class="text-amber-400 font-bold">0 pts</strong></span>
               <span>25 Clues • 5 Categories</span>
             </div>
           </div>
@@ -451,7 +451,7 @@
     <!-- VIEW 2: JEOPARDY GAME                                     -->
     <!-- ========================================================= -->
     <section id="view-jeopardy" class="hidden space-y-6 animate-pop">
-      <!-- Live Buzzer Spotlight Banner on Main Screen -->
+      <!-- Live Buzzer Spotlight Banner on Main Screen (Displays ONLY Team Name & Color) -->
       <div id="jeopardyBuzzerSpotlight" class="hidden rounded-2xl border-2 p-4 sm:p-5 bg-slate-900/95 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
         <div class="flex items-center gap-3.5">
           <div id="jpBuzzAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0 animate-bounce">
@@ -459,11 +459,11 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ First Buzz-In!</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ First Team Buzz-In!</span>
               <span id="jpBuzzQueueText" class="text-xs font-semibold text-slate-400"></span>
             </div>
             <h3 id="jpBuzzHeadline" class="text-xl sm:text-2xl font-display font-black text-white mt-0.5">
-              Player (Team 1) Buzzed In!
+              Team 1 Buzzed In!
             </h3>
           </div>
         </div>
@@ -482,7 +482,7 @@
             <h2 class="text-2xl font-black text-white tracking-tight">JEOPARDY!</h2>
             <span id="jeopardyCluesRemaining" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">25 Left</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Select a dollar tile to reveal the clue. Manage up to 5 teams below.</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Select a point tile to reveal the clue. Manage up to 5 teams below.</p>
         </div>
 
         <!-- Board Actions -->
@@ -922,7 +922,7 @@
     <div class="bg-gradient-to-b from-blue-950 to-slate-950 border-2 border-blue-500/50 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-pop text-center">
       <div class="flex items-center justify-between border-b border-blue-800/60 pb-4">
         <span id="jpModalCategory" class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-blue-300">CATEGORY</span>
-        <span id="jpModalValue" class="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-lg">$300</span>
+        <span id="jpModalValue" class="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-lg">300 pts</span>
       </div>
 
       <!-- Live Buzzer Indicator inside Clue Modal -->
@@ -930,8 +930,8 @@
         <div class="flex items-center gap-2.5">
           <span class="text-xl animate-bounce">🔔</span>
           <div>
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Buzzed In!</span>
-            <span id="jpModalBuzzerText" class="text-sm font-extrabold text-white">Player (Team 1)</span>
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Team Buzzed In!</span>
+            <span id="jpModalBuzzerText" class="text-sm font-extrabold text-white">Team 1</span>
           </div>
         </div>
         <button type="button" onclick="clearJeopardyBuzzer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">
@@ -1307,9 +1307,9 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
           <h3 class="text-2xl font-display font-black text-white flex items-center gap-2">
-            <span>📡 Live Multiplayer Room</span>
+            <span>📡 Live Team Multiplayer Room</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Scan the QR code or enter the Room PIN on any phone or browser tab to join!</p>
+          <p class="text-xs text-slate-400 mt-0.5">Multiple participants can join each team via QR or PIN. Only team names & scores show on the main screen!</p>
         </div>
         <button onclick="closeLiveLobbyModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
       </div>
@@ -1320,7 +1320,7 @@
           🖥️ Host Game Room
         </button>
         <button id="lobbyTabJoinBtn" onclick="switchLiveLobbyTab('join')" class="py-2.5 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all">
-          📱 Join as Player
+          📱 Join as Participant
         </button>
       </div>
 
@@ -1379,9 +1379,9 @@
       <div id="lobbyHostSection" class="space-y-5">
         <div id="lobbyNotHostingBox" class="text-center py-6 space-y-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-6">
           <div class="text-4xl">📲</div>
-          <h4 class="text-lg font-extrabold text-white">Start a Live Kahoot-Style Session</h4>
+          <h4 class="text-lg font-extrabold text-white">Start a Live Team QR Session</h4>
           <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Generate an instant Room PIN and scannable QR code. Players join on their devices, pick their team, buzz in on Jeopardy, and hunt words!
+            Generate an instant Room PIN and scannable QR code. Multiple participants can join each team on their phones while the main screen tracks team scores.
           </p>
           <button onclick="hostNewLiveRoom()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-sm shadow-lg">
             Generate QR Code & Room PIN
@@ -1398,7 +1398,7 @@
             <!-- Room PIN & Join Link -->
             <div class="sm:col-span-7 space-y-3 text-center sm:text-left">
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-wider">
-                ● Room Live & Accepting Players
+                ● Room Live & Accepting Teams
               </span>
               <div>
                 <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Game PIN</span>
@@ -1409,7 +1409,7 @@
                   📋 Copy Join Link
                 </button>
                 <button onclick="openSimulatorPlayerTab()" class="px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 text-xs font-bold border border-indigo-500/40 transition-all">
-                  ↗ Test Player Tab
+                  ↗ Test Participant Tab
                 </button>
                 <button onclick="stopHostingLiveRoom()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 transition-all">
                   End Room
@@ -1418,27 +1418,34 @@
             </div>
           </div>
 
-          <!-- Connected Players List -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Connected Players</span>
-              <span id="liveConnectedCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">0 Players</span>
-            </div>
-            <div id="liveConnectedPlayersGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 min-h-[56px]">
-              <div class="col-span-full text-center py-4 text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800/80">
-                Waiting for players to scan the QR code or enter the PIN...
+          <!-- Team Roster Setup & Live Participant Grouping (Host Lobby Only) -->
+          <div class="space-y-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Teams & Joined Participants</span>
+                <span class="block text-[11px] text-slate-400">Edit team names below (syncs to all games & participant phones).</span>
               </div>
+              <div class="flex items-center gap-2">
+                <span id="liveConnectedCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">0 Participants</span>
+                <button type="button" id="lobbyAddTeamBtn" onclick="addTeamAcrossAllGames()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-bold transition-all">
+                  + Add Team
+                </button>
+              </div>
+            </div>
+
+            <div id="liveLobbyTeamsBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated dynamically with editable team names & grouped member lists -->
             </div>
           </div>
         </div>
       </div>
 
-      <!-- JOIN AS PLAYER VIEW -->
+      <!-- JOIN AS PARTICIPANT VIEW -->
       <form id="lobbyJoinSection" onsubmit="joinLiveRoomAsPlayer(event)" class="hidden space-y-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">6-Digit Game PIN *</label>
-            <input id="joinRoomPinInput" type="text" required maxlength="6" placeholder="e.g. 482910" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-fuchsia-500 focus:outline-none font-display font-black text-xl tracking-widest text-amber-300 uppercase text-center" />
+            <input id="joinRoomPinInput" type="text" required maxlength="6" oninput="handleJoinPinTyping(this.value)" placeholder="e.g. 482910" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-fuchsia-500 focus:outline-none font-display font-black text-xl tracking-widest text-amber-300 uppercase text-center" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Your Nickname *</label>
@@ -1446,17 +1453,16 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Select Team (1–5)</label>
-          <select id="joinPlayerTeamSelect" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-fuchsia-500 focus:outline-none text-sm font-bold text-white">
-            <option value="0">Team 1 (Blue)</option>
-            <option value="1">Team 2 (Pink)</option>
-            <option value="2">Team 3 (Emerald)</option>
-            <option value="3">Team 4 (Amber)</option>
-            <option value="4">Team 5 (Purple)</option>
+          <div class="flex items-center justify-between mb-1">
+            <label for="joinPlayerTeamSelect" class="block text-xs font-bold uppercase text-slate-400">Choose Your Team *</label>
+            <span id="joinTeamSyncHint" class="text-[11px] font-semibold text-emerald-400">Multiple participants can join the same team</span>
+          </div>
+          <select id="joinPlayerTeamSelect" class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-fuchsia-500 focus:outline-none text-sm font-extrabold text-white">
+            <!-- Dynamically populated with custom team names -->
           </select>
         </div>
         <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-base shadow-lg">
-          🚀 Join Game Now
+          🚀 Join Team & Play
         </button>
       </form>
     </div>
@@ -1735,6 +1741,7 @@
        ======================================================================== */
     const STORAGE_KEY = 'game_vault_state_v4';
     const MAX_TEAMS_PER_GAME = 5;
+    const BUILTIN_GAME_KEYS = ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'];
 
     const TEAM_COLORS = [
       { name: 'Electric Blue', hex: '#3b82f6' },
@@ -1782,7 +1789,7 @@
           const parsed = JSON.parse(saved);
           appState = { ...appState, ...parsed };
           // Ensure each built-in game has valid team data (1 to 5 teams)
-          ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(g => {
+          BUILTIN_GAME_KEYS.forEach(g => {
             if (!appState.gameTeams || !appState.gameTeams[g] || !Array.isArray(appState.gameTeams[g].teams) || appState.gameTeams[g].teams.length === 0) {
               appState.gameTeams = appState.gameTeams || {};
               appState.gameTeams[g] = { teams: createDefaultTeams(), activeIndex: 0 };
@@ -1801,6 +1808,7 @@
       renderCustomGames();
       updateSoundIcon();
       renderAllTeamPanels();
+      syncJoinTeamSelectOptions();
     }
 
     function saveAppState() {
@@ -1879,6 +1887,10 @@
     /* ------------------------------------------------------------------------
        PER-GAME TEAM MANAGEMENT API
        ------------------------------------------------------------------------ */
+    function getPrimaryActiveGameKey() {
+      return BUILTIN_GAME_KEYS.includes(currentView) ? currentView : 'jeopardy';
+    }
+
     function getGameTeamState(gameKey) {
       return appState.gameTeams[gameKey];
     }
@@ -1908,7 +1920,42 @@
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
       showToast(`Added Team ${nextNum} (${state.teams.length}/${MAX_TEAMS_PER_GAME})`, 'success');
+    }
+
+    function addTeamAcrossAllGames() {
+      const primaryKey = getPrimaryActiveGameKey();
+      const primaryState = getGameTeamState(primaryKey);
+      if (primaryState.teams.length >= MAX_TEAMS_PER_GAME) {
+        showToast(`Maximum of ${MAX_TEAMS_PER_GAME} teams reached!`, 'error');
+        return;
+      }
+      const targetLen = primaryState.teams.length + 1;
+      BUILTIN_GAME_KEYS.forEach(gKey => {
+        const st = getGameTeamState(gKey);
+        while (st.teams.length < targetLen && st.teams.length < MAX_TEAMS_PER_GAME) {
+          const nextNum = st.teams.length + 1;
+          const usedColors = new Set(st.teams.map(t => t.color));
+          const availableColor = TEAM_COLORS.find(c => !usedColors.has(c.hex)) || TEAM_COLORS[(nextNum - 1) % TEAM_COLORS.length];
+          st.teams.push({
+            id: 't-' + Date.now() + '-' + gKey + '-' + nextNum,
+            name: `Team ${nextNum}`,
+            score: 0,
+            color: availableColor.hex
+          });
+        }
+        renderTeamPanel(gKey);
+        syncGameSpecificTeamUI(gKey);
+      });
+      saveAppState();
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+      playTone(620, 'sine', 0.08, 0.1);
+      showToast(`Added Team ${targetLen} across all games!`, 'success');
     }
 
     function removeTeamFromGame(gameKey, teamId) {
@@ -1931,31 +1978,77 @@
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
       showToast(`Removed ${removedName}`);
     }
 
     function renameGameTeam(gameKey, teamId, newName) {
       const state = getGameTeamState(gameKey);
-      const team = state.teams.find(t => t.id === teamId);
-      if (!team) return;
-      const cleaned = newName.trim();
-      team.name = cleaned || 'Unnamed Team';
+      const teamIdx = state.teams.findIndex(t => t.id === teamId);
+      if (teamIdx === -1) return;
+      const cleaned = newName.trim() || `Team ${teamIdx + 1}`;
+      state.teams[teamIdx].name = cleaned;
+
+      // Also sync the same team slot name across other games so QR joining always shows the updated name
+      BUILTIN_GAME_KEYS.forEach(gKey => {
+        if (gKey !== gameKey && appState.gameTeams[gKey]?.teams[teamIdx]) {
+          appState.gameTeams[gKey].teams[teamIdx].name = cleaned;
+          renderTeamPanel(gKey);
+          syncGameSpecificTeamUI(gKey);
+        }
+      });
+
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+    }
+
+    function renameTeamByIndexAcrossGames(teamIdx, newName) {
+      const cleaned = newName.trim() || `Team ${teamIdx + 1}`;
+      BUILTIN_GAME_KEYS.forEach(gKey => {
+        const st = getGameTeamState(gKey);
+        if (st && st.teams[teamIdx]) {
+          st.teams[teamIdx].name = cleaned;
+          renderTeamPanel(gKey);
+          syncGameSpecificTeamUI(gKey);
+        }
+      });
+      saveAppState();
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
+      showToast(`Renamed to "${cleaned}"`, 'success');
     }
 
     function cycleTeamColor(gameKey, teamId) {
       const state = getGameTeamState(gameKey);
-      const team = state.teams.find(t => t.id === teamId);
-      if (!team) return;
+      const teamIdx = state.teams.findIndex(t => t.id === teamId);
+      if (teamIdx === -1) return;
+      const team = state.teams[teamIdx];
       const currentIdx = TEAM_COLORS.findIndex(c => c.hex === team.color);
       const nextColor = TEAM_COLORS[(currentIdx + 1) % TEAM_COLORS.length];
       team.color = nextColor.hex;
+
+      BUILTIN_GAME_KEYS.forEach(gKey => {
+        if (gKey !== gameKey && appState.gameTeams[gKey]?.teams[teamIdx]) {
+          appState.gameTeams[gKey].teams[teamIdx].color = nextColor.hex;
+          renderTeamPanel(gKey);
+          syncGameSpecificTeamUI(gKey);
+        }
+      });
+
       playTone(540, 'sine', 0.05, 0.08);
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      syncJoinTeamSelectOptions();
+      if (typeof renderLiveLobbyTeamsBreakdown === 'function') renderLiveLobbyTeamsBreakdown();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
     }
 
     function setActiveGameTeam(gameKey, index) {
@@ -1992,6 +2085,7 @@
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
     }
 
     function resetGameTeamScores(gameKey) {
@@ -2002,11 +2096,12 @@
       saveAppState();
       renderTeamPanel(gameKey);
       syncGameSpecificTeamUI(gameKey);
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
       showToast('All team scores reset to 0!');
     }
 
     function renderAllTeamPanels() {
-      ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(g => {
+      BUILTIN_GAME_KEYS.forEach(g => {
         renderTeamPanel(g);
         syncGameSpecificTeamUI(g);
       });
@@ -2018,57 +2113,66 @@
       const state = getGameTeamState(gameKey);
       const count = state.teams.length;
       const isMax = count >= MAX_TEAMS_PER_GAME;
-      const isCurrency = gameKey === 'jeopardy';
+      const isJeopardy = gameKey === 'jeopardy';
       const isBoardRace = gameKey === 'boardrace';
       const isScavenger = gameKey === 'scavenger';
 
       const cardsHTML = state.teams.map((team, idx) => {
         const isActive = idx === state.activeIndex;
+        const inputId = `team-name-input-${gameKey}-${team.id}`;
         const tilePos = isBoardRace && typeof brState !== 'undefined' ? (brState.positions[team.id] || 1) : 1;
         const scavFoundCount = isScavenger && typeof getScavengerTeamWordCount === 'function'
           ? getScavengerTeamWordCount(team.id)
           : 0;
         const scavTotal = isScavenger && typeof scavState !== 'undefined' ? scavState.targetWords.length : 0;
 
-        const formattedScore = isCurrency
-          ? `${team.score < 0 ? '-' : ''}$${Math.abs(team.score).toLocaleString()}`
-          : isBoardRace
-            ? `Tile ${tilePos} / ${getBoardRaceTotalTiles()}`
-            : isScavenger
-              ? `${scavFoundCount} / ${scavTotal} Found`
-              : `${team.score.toLocaleString()} pts`;
-        const step = isCurrency ? 100 : (isBoardRace || isScavenger) ? 1 : 50;
+        const formattedScore = isBoardRace
+          ? `Tile ${tilePos} / ${getBoardRaceTotalTiles()}`
+          : isScavenger
+            ? `${scavFoundCount} / ${scavTotal} Found`
+            : `${team.score.toLocaleString()} pts`;
+        const step = isJeopardy ? 100 : (isBoardRace || isScavenger) ? 1 : 50;
 
         return `
           <div onclick="setActiveGameTeam('${gameKey}', ${idx})"
                style="border-color: ${isActive ? team.color : 'rgba(51,65,85,0.75)'}; box-shadow: ${isActive ? `0 0 20px ${team.color}33` : 'none'}"
                class="relative cursor-pointer rounded-2xl bg-slate-950/90 border-2 p-3 transition-all hover:bg-slate-900 flex flex-col justify-between gap-2.5">
             
-            <!-- Top Row: Color Swatch, Editable Name & Remove -->
+            <!-- Top Row: Color Swatch, Clearly Editable Team Name + Pencil Trigger & Remove -->
             <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
                 <button type="button"
                         onclick="event.stopPropagation(); cycleTeamColor('${gameKey}', '${team.id}')"
                         title="Click to change team color"
                         style="background-color: ${team.color}"
                         class="w-4 h-4 rounded-full shrink-0 ring-2 ring-white/20 hover:scale-110 transition-transform"></button>
-                <input type="text"
-                       value="${escapeHTML(team.name)}"
-                       maxlength="18"
-                       onclick="event.stopPropagation()"
-                       onchange="renameGameTeam('${gameKey}', '${team.id}', this.value)"
-                       aria-label="Team name"
-                       class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-indigo-400 focus:outline-none text-xs sm:text-sm font-extrabold text-white truncate w-full px-0.5" />
+                <div class="relative flex items-center min-w-0 flex-1 group/edit" onclick="event.stopPropagation()">
+                  <input id="${inputId}"
+                         type="text"
+                         value="${escapeHTML(team.name)}"
+                         maxlength="20"
+                         title="Click to edit team name"
+                         onchange="renameGameTeam('${gameKey}', '${team.id}', this.value)"
+                         onkeydown="if(event.key==='Enter'){this.blur();}"
+                         aria-label="Edit team name"
+                         class="bg-slate-900/60 hover:bg-slate-900 focus:bg-slate-900 border-b border-dashed border-slate-600 hover:border-indigo-400 focus:border-solid focus:border-indigo-400 focus:outline-none rounded-t px-1.5 py-0.5 text-xs sm:text-sm font-extrabold text-white truncate w-full pr-6 transition-colors" />
+                  <button type="button"
+                          onclick="event.stopPropagation(); const el=document.getElementById('${inputId}'); if(el){el.focus(); el.select();}"
+                          title="Rename team"
+                          class="absolute right-1 text-[11px] opacity-65 hover:opacity-100 text-slate-300 hover:text-indigo-300 transition-opacity">
+                    ✏️
+                  </button>
+                </div>
               </div>
               ${count > 1 ? `
                 <button type="button"
                         onclick="event.stopPropagation(); removeTeamFromGame('${gameKey}', '${team.id}')"
                         title="Remove team"
-                        class="text-slate-500 hover:text-rose-400 text-xs font-bold px-1.5 py-0.5 rounded hover:bg-slate-800 transition-colors">✕</button>
+                        class="text-slate-500 hover:text-rose-400 text-xs font-bold px-1.5 py-0.5 rounded hover:bg-slate-800 transition-colors shrink-0">✕</button>
               ` : ''}
             </div>
 
-            <!-- Middle Row: Score / Position / Words Found Display -->
+            <!-- Middle Row: Team Score / Position / Words Found Display -->
             <div class="flex items-baseline justify-between">
               <span class="font-display font-black text-lg sm:text-xl ${team.score < 0 && !isBoardRace && !isScavenger ? 'text-rose-400' : 'text-white'}">
                 ${formattedScore}
@@ -2081,12 +2185,12 @@
               <button type="button"
                       onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', -1)` : isScavenger ? `adjustScavengerManualWords('${team.id}', -1)` : `adjustTeamScore('${gameKey}', '${team.id}', -${step})`}"
                       class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-slate-800 text-xs font-bold transition-colors">
-                ${isCurrency ? '-$100' : isBoardRace ? '-1 Tile' : isScavenger ? '-1 Word' : '-50'}
+                ${isJeopardy ? '-100 pts' : isBoardRace ? '-1 Tile' : isScavenger ? '-1 Word' : '-50'}
               </button>
               <button type="button"
                       onclick="${isBoardRace ? `nudgeBoardRaceTeam('${team.id}', 1)` : isScavenger ? `adjustScavengerManualWords('${team.id}', 1)` : `adjustTeamScore('${gameKey}', '${team.id}', ${step})`}"
                       class="flex-1 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950/70 text-slate-400 hover:text-emerald-300 border border-slate-800 text-xs font-bold transition-colors">
-                ${isCurrency ? '+$100' : isBoardRace ? '+1 Tile' : isScavenger ? '+1 Word' : '+50'}
+                ${isJeopardy ? '+100 pts' : isBoardRace ? '+1 Tile' : isScavenger ? '+1 Word' : '+50'}
               </button>
             </div>
           </div>
@@ -2101,6 +2205,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isMax ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
                 ${count} / ${MAX_TEAMS_PER_GAME} Teams
               </span>
+              <span class="hidden sm:inline text-[11px] text-slate-500">Click ✏️ on any team to edit its name</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button"
@@ -2159,7 +2264,7 @@
     }
 
     function updateHubStatsUI() {
-      document.getElementById('hub-jeopardy-best').textContent = `$${appState.jeopardyBest.toLocaleString()}`;
+      document.getElementById('hub-jeopardy-best').textContent = `${appState.jeopardyBest.toLocaleString()} pts`;
       document.getElementById('hub-wheel-spins').textContent = appState.wheelSpins;
       document.getElementById('hub-unscramble-best').textContent = `${appState.unscrambleBest} pts`;
       const brWinsEl = document.getElementById('hub-boardrace-wins');
@@ -2377,8 +2482,8 @@
 
           const btn = document.createElement('button');
           btn.disabled = isUsed;
-          btn.className = 'jeopardy-tile rounded-xl h-20 sm:h-24 flex items-center justify-center font-display font-black text-2xl sm:text-3xl text-amber-400 tracking-tight';
-          btn.textContent = isUsed ? '—' : `$${clue.value}`;
+          btn.className = 'jeopardy-tile rounded-xl h-20 sm:h-24 flex items-center justify-center font-display font-black text-xl sm:text-2xl text-amber-400 tracking-tight px-1';
+          btn.textContent = isUsed ? '—' : `${clue.value} pts`;
           btn.onclick = () => openJeopardyClue(col, row);
           board.appendChild(btn);
         }
@@ -2413,7 +2518,7 @@
         category: `CATEGORY ${nextNum}`,
         clues: [100, 200, 300, 400, 500].map(val => ({
           value: val,
-          q: `Enter clue for $${val}...`,
+          q: `Enter clue for ${val} pts...`,
           a: `What is the answer?`
         }))
       });
@@ -2456,12 +2561,12 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase text-slate-400">Row ${rIdx + 1}</span>
               <div class="flex items-center gap-1">
-                <span class="text-xs font-bold text-amber-400">$</span>
                 <input type="number"
                        step="50"
                        value="${clue.value}"
                        onchange="updateJeopardyDraftClue(${cIdx}, ${rIdx}, 'value', this.value)"
                        class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 font-display font-bold text-xs text-right focus:border-amber-400 focus:outline-none" />
+                <span class="text-xs font-bold text-amber-400">pts</span>
               </div>
             </div>
             <div>
@@ -2543,7 +2648,7 @@
       jpState.modalSelectedTeamId = activeTeam ? activeTeam.id : null;
 
       document.getElementById('jpModalCategory').textContent = cat.category;
-      document.getElementById('jpModalValue').textContent = `$${clue.value}`;
+      document.getElementById('jpModalValue').textContent = `${clue.value} pts`;
       document.getElementById('jpModalQuestion').textContent = clue.q;
       document.getElementById('jpModalAnswer').textContent = clue.a;
 
@@ -2593,11 +2698,12 @@
         return;
       }
 
+      // Main screen shows ONLY Team Names (never individual participant names)
       const extras = (liveRoomState.buzzQueue || []).slice(1);
       const queueLabel = extras.length > 0
-        ? `Next in queue: ${extras.map(q => `${q.playerName} (${q.teamName})`).join(' → ')}`
+        ? `Next teams in queue: ${extras.map(q => q.teamName).join(' → ')}`
         : 'Buzzer locked for this team';
-      const headlineHTML = `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.playerName)}</span> (${escapeHTML(buzz.teamName)}) Buzzed In!`;
+      const headlineHTML = `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.teamName)}</span> Buzzed In!`;
 
       if (globalBanner) {
         globalBanner.classList.remove('hidden');
@@ -2621,7 +2727,7 @@
         modalAlert.classList.remove('hidden');
         modalAlert.style.borderColor = buzz.teamColor;
         document.getElementById('jpModalBuzzerText').innerHTML =
-          `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.playerName)}</span> — ${escapeHTML(buzz.teamName)}`;
+          `<span style="color:${buzz.teamColor}">${escapeHTML(buzz.teamName)}</span>`;
       }
     }
 
@@ -2656,12 +2762,12 @@
         <button type="button"
                 onclick="resolveJeopardyClue(true)"
                 class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all">
-          ✓ Correct (+$${val} to ${escapeHTML(selectedTeam.name)})
+          ✓ Correct (+${val} pts to ${escapeHTML(selectedTeam.name)})
         </button>
         <button type="button"
                 onclick="resolveJeopardyClue(false)"
                 class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition-all">
-          ✕ Incorrect (-$${val} from ${escapeHTML(selectedTeam.name)})
+          ✕ Incorrect (-${val} pts from ${escapeHTML(selectedTeam.name)})
         </button>
         <button type="button"
                 onclick="resolveJeopardyClue(null)"
@@ -2692,10 +2798,10 @@
 
         if (isCorrect) {
           playWinChime();
-          showToast(`+$${active.clue.value} awarded!`, 'success');
+          showToast(`+${active.clue.value} pts awarded!`, 'success');
         } else {
           playTone(210, 'sawtooth', 0.22, 0.14);
-          showToast(`-$${active.clue.value} deducted!`, 'error');
+          showToast(`-${active.clue.value} pts deducted!`, 'error');
         }
       }
 
@@ -2778,7 +2884,7 @@
           <div class="mt-6">
             ${game.url
               ? `<a href="${escapeHTML(game.url)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-purple-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all">Launch External Game ↗</a>`
-              : `<button onclick="showToast('Ready to play ${escapeHTML(game.title)} with friends!')" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all">Saved in Backlog ✓</button>`
+              : `<button onclick="showToast('Ready to play ${escapeHTML(game.title)} with teams!')" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all">Saved in Backlog ✓</button>`
             }
           </div>
         `;
@@ -4341,6 +4447,7 @@
       saveAppState();
       renderTeamPanel('scavenger');
       renderScavengerTallySummary();
+      if (typeof broadcastLiveHostSnapshot === 'function') broadcastLiveHostSnapshot();
     }
 
     function renderScavengerView() {
@@ -4470,7 +4577,7 @@
       input.value = '';
     }
 
-    function claimScavengerWord(rawWord, overrideTeamId = null, finderLabel = null) {
+    function claimScavengerWord(rawWord, overrideTeamId = null) {
       ensureScavengerTeamMaps();
       const norm = normalizeHuntWord(rawWord);
       if (!norm) return false;
@@ -4487,7 +4594,7 @@
         return false;
       }
 
-      // Independent team progress: multiple teams CAN each find the same word!
+      // Independent team progress: multiple teams on the same team pool progress together
       teamSet.add(norm);
       team.score = getScavengerTeamWordCount(team.id);
       appState.scavengerTotalFound = (appState.scavengerTotalFound || 0) + 1;
@@ -4497,8 +4604,8 @@
       renderTeamPanel('scavenger');
       renderScavengerView();
 
-      const who = finderLabel ? `${finderLabel} (${team.name})` : team.name;
-      showToast(`🔍 ${who} found "${norm.toUpperCase()}"! (${teamSet.size}/${scavState.targetWords.length})`, 'success');
+      // Main screen notification displays ONLY Team Name
+      showToast(`🔍 ${team.name} found "${norm.toUpperCase()}"! (${teamSet.size}/${scavState.targetWords.length})`, 'success');
 
       if (teamSet.size >= scavState.targetWords.length) {
         stopScavengerTimer();
@@ -4644,7 +4751,7 @@
     }
 
     /* ========================================================================
-       9. LIVE MULTIPLAYER ROOM & PLAYER CONTROLLER
+       9. LIVE MULTIPLAYER ROOM & PARTICIPANT CONTROLLER (MULTI-MEMBER TEAMS)
        ======================================================================== */
     let liveRoomState = {
       role: 'none', // 'none' | 'host' | 'player'
@@ -4652,10 +4759,10 @@
       playerId: 'p-' + Math.random().toString(36).slice(2, 9),
       playerName: '',
       teamIndex: 0,
-      connectedPlayers: {},
+      connectedPlayers: {}, // playerId -> { id, name, teamIndex, lastSeen }
       processedActionIds: new Set(),
       latestHostSnapshot: null,
-      activeBuzzer: null, // { playerId, playerName, teamIndex, teamName, teamColor, timestamp }
+      activeBuzzer: null, // { playerId, teamIndex, teamName, teamColor, timestamp }
       buzzQueue: [],
       pollInterval: null
     };
@@ -4669,6 +4776,8 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       updateFirebaseSyncStatusUI();
+      syncJoinTeamSelectOptions();
+      renderLiveLobbyTeamsBreakdown();
       if (tab) {
         switchLiveLobbyTab(tab);
       } else if (liveRoomState.role === 'host') {
@@ -4692,11 +4801,69 @@
         joinSec.classList.add('hidden');
         hostBtn.className = 'py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm transition-all';
         joinBtn.className = 'py-2.5 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all';
+        renderLiveLobbyTeamsBreakdown();
       } else {
         hostSec.classList.add('hidden');
         joinSec.classList.remove('hidden');
         joinBtn.className = 'py-2.5 rounded-xl bg-fuchsia-600 text-white font-bold text-xs sm:text-sm transition-all';
         hostBtn.className = 'py-2.5 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all';
+        syncJoinTeamSelectOptions();
+      }
+    }
+
+    function getCurrentLobbyTeamsList() {
+      const activeGameKey = getPrimaryActiveGameKey();
+      return getGameTeamState(activeGameKey)?.teams || [];
+    }
+
+    function syncJoinTeamSelectOptions(overrideTeams = null) {
+      const selectEl = document.getElementById('joinPlayerTeamSelect');
+      if (!selectEl) return;
+
+      let teams = overrideTeams;
+      if (!Array.isArray(teams) || teams.length === 0) {
+        // Check URL param (?teams=base64) if present from QR scan
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const teamsParam = params.get('teams');
+          if (teamsParam) {
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(teamsParam))));
+            if (Array.isArray(decoded) && decoded.length > 0) {
+              teams = decoded.map((name, idx) => ({
+                name,
+                color: TEAM_COLORS[idx % TEAM_COLORS.length].hex
+              }));
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!Array.isArray(teams) || teams.length === 0) {
+        teams = getCurrentLobbyTeamsList();
+      }
+
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = teams.map((t, idx) => `
+        <option value="${idx}">${escapeHTML(t.name)}</option>
+      `).join('');
+
+      if ([...selectEl.options].some(o => o.value === prevVal)) {
+        selectEl.value = prevVal;
+      }
+    }
+
+    function handleJoinPinTyping(rawPin) {
+      const cleanPin = String(rawPin || '').trim().toUpperCase();
+      if (cleanPin.length === 6) {
+        try {
+          const localSnapRaw = localStorage.getItem(`gv_room_${cleanPin}`);
+          if (localSnapRaw) {
+            const snap = JSON.parse(localSnapRaw);
+            if (Array.isArray(snap.teams) && snap.teams.length > 0) {
+              syncJoinTeamSelectOptions(snap.teams);
+            }
+          }
+        } catch (e) {}
       }
     }
 
@@ -4704,6 +4871,14 @@
       const base = window.location.href.split('?')[0].split('#')[0];
       const url = new URL(base);
       url.searchParams.set('join', pin);
+      // Embed current custom team names into the QR URL so phones see custom team names immediately upon scanning
+      try {
+        const teamNames = getCurrentLobbyTeamsList().map(t => t.name);
+        if (teamNames.length > 0) {
+          url.searchParams.set('teams', btoa(unescape(encodeURIComponent(JSON.stringify(teamNames)))));
+        }
+      } catch (e) {}
+
       if (window.LiveSyncBackend?.activeConfig) {
         try {
           const cfg = window.LiveSyncBackend.activeConfig;
@@ -4856,6 +5031,48 @@
       }
     }
 
+    function renderLiveLobbyTeamsBreakdown() {
+      const container = document.getElementById('liveLobbyTeamsBreakdown');
+      const countBadge = document.getElementById('liveConnectedCountBadge');
+      const addTeamBtn = document.getElementById('lobbyAddTeamBtn');
+      const teams = getCurrentLobbyTeamsList();
+      const playersList = Object.values(liveRoomState.connectedPlayers || {}).filter(p => p && p.name);
+
+      if (countBadge) {
+        countBadge.textContent = `${playersList.length} Participant${playersList.length === 1 ? '' : 's'}`;
+      }
+      if (addTeamBtn) {
+        addTeamBtn.disabled = teams.length >= MAX_TEAMS_PER_GAME;
+      }
+      if (!container) return;
+
+      container.innerHTML = teams.map((team, idx) => {
+        const members = playersList.filter(p => (p.teamIndex || 0) === idx);
+        const membersHTML = members.length > 0
+          ? `<div class="flex flex-wrap gap-1 pt-1.5">${members.map(m => `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-semibold text-slate-300">${escapeHTML(m.name)}</span>`).join('')}</div>`
+          : `<p class="text-[11px] text-slate-500 italic pt-1">No participants joined yet</p>`;
+
+        return `
+          <div style="border-color: ${team.color}66" class="p-3 rounded-xl bg-slate-900/90 border space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${team.color}"></span>
+                <input type="text"
+                       value="${escapeHTML(team.name)}"
+                       maxlength="20"
+                       onchange="renameTeamByIndexAcrossGames(${idx}, this.value)"
+                       onkeydown="if(event.key==='Enter'){this.blur();}"
+                       aria-label="Edit Team ${idx + 1} Name"
+                       class="bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none rounded-lg px-2 py-1 text-xs font-extrabold text-white w-full" />
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold text-slate-300 shrink-0">${members.length} joined</span>
+            </div>
+            ${membersHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
     function hostNewLiveRoom() {
       const pin = generateSixDigitPin();
       liveRoomState.role = 'host';
@@ -4873,6 +5090,7 @@
       if (navDot) navDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
 
       renderHostQrCode(pin);
+      renderLiveLobbyTeamsBreakdown();
       openLiveLobbyModal('host');
 
       if (window.LiveSyncBackend) {
@@ -4915,7 +5133,7 @@
       if (!liveRoomState.pin) return;
       const url = getJoinUrlForPin(liveRoomState.pin);
       navigator.clipboard?.writeText(url).then(() => {
-        showToast('Copied player join link to clipboard!', 'success');
+        showToast('Copied team join link to clipboard!', 'success');
       }).catch(() => {
         showToast(`Share PIN: ${liveRoomState.pin}`, 'info');
       });
@@ -4927,9 +5145,7 @@
     }
 
     function buildHostSnapshot() {
-      const activeGameKey = ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].includes(currentView)
-        ? currentView
-        : 'jeopardy';
+      const activeGameKey = getPrimaryActiveGameKey();
       const teams = (appState.gameTeams[activeGameKey]?.teams || []).map(t => ({
         id: t.id,
         name: t.name,
@@ -4949,7 +5165,13 @@
         activeTeamId: activeTeam ? activeTeam.id : null,
         activeTeamName: activeTeam ? activeTeam.name : 'Team 1',
         teams,
-        activeBuzzer: liveRoomState.activeBuzzer || null,
+        activeBuzzer: liveRoomState.activeBuzzer
+          ? {
+              teamIndex: liveRoomState.activeBuzzer.teamIndex,
+              teamName: liveRoomState.activeBuzzer.teamName,
+              teamColor: liveRoomState.activeBuzzer.teamColor
+            }
+          : null,
         jeopardyActiveClue: jpState.activeClue
           ? {
               category: jpState.activeClue.category,
@@ -4980,34 +5202,26 @@
       if (window.LiveSyncBackend) {
         window.LiveSyncBackend.publishRoomState(liveRoomState.pin, snapshot);
       }
+      if (liveRoomState.pin) {
+        renderHostQrCode(liveRoomState.pin);
+      }
     }
 
     function handlePlayersSnapshot(playersList) {
       if (liveRoomState.role !== 'host') return;
-      const grid = document.getElementById('liveConnectedPlayersGrid');
-      const countBadge = document.getElementById('liveConnectedCountBadge');
-
       const freshPlayers = playersList.filter(p => p && p.name);
-      if (countBadge) countBadge.textContent = `${freshPlayers.length} Player${freshPlayers.length === 1 ? '' : 's'}`;
+      freshPlayers.forEach(p => {
+        const pid = p.id || p.playerId || p.name;
+        liveRoomState.connectedPlayers[pid] = {
+          id: pid,
+          name: p.name,
+          teamIndex: p.teamIndex || 0,
+          lastSeen: p.lastSeen || Date.now()
+        };
+      });
+      renderLiveLobbyTeamsBreakdown();
 
-      if (grid) {
-        if (freshPlayers.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800/80">Waiting for players to scan the QR code or enter the PIN...</div>`;
-        } else {
-          grid.innerHTML = freshPlayers.map(p => {
-            const color = TEAM_COLORS[(p.teamIndex || 0) % TEAM_COLORS.length].hex;
-            return `
-              <div class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
-                <span class="text-xs font-bold text-white truncate">${escapeHTML(p.name)}</span>
-                <span class="text-[10px] font-semibold text-slate-400 ml-auto">T${(p.teamIndex || 0) + 1}</span>
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      // Process incoming player controller actions (Buzz-in, Scavenger word, Wheel spin, Unscramble, Board Race)
+      // Process incoming participant controller actions (Attributed strictly to their chosen Team on the main screen)
       freshPlayers.forEach(p => {
         if (!p.actionId || liveRoomState.processedActionIds.has(p.actionId)) return;
         liveRoomState.processedActionIds.add(p.actionId);
@@ -5022,8 +5236,6 @@
           }
           const targetTeam = teamState.teams[tIdx] || teamState.teams[0];
           const buzzEntry = {
-            playerId: p.id || p.playerId || p.name,
-            playerName: p.name,
             teamIndex: tIdx,
             teamName: targetTeam ? targetTeam.name : `Team ${tIdx + 1}`,
             teamColor: targetTeam ? targetTeam.color : teamColor,
@@ -5044,8 +5256,9 @@
             renderJeopardyBuzzerUI();
             broadcastLiveHostSnapshot();
             playTone(880, 'triangle', 0.16, 0.18);
-            showToast(`🔔 ${p.name} (${buzzEntry.teamName}) BUZZED IN FIRST!`, 'success');
-          } else if (!liveRoomState.buzzQueue.some(q => q.playerId === buzzEntry.playerId)) {
+            // Main screen toast displays ONLY the Team Name
+            showToast(`🔔 ${buzzEntry.teamName} BUZZED IN FIRST!`, 'success');
+          } else if (!liveRoomState.buzzQueue.some(q => q.teamIndex === buzzEntry.teamIndex)) {
             liveRoomState.buzzQueue.push(buzzEntry);
             renderJeopardyBuzzerUI();
             broadcastLiveHostSnapshot();
@@ -5056,11 +5269,16 @@
             addTeamToGame('scavenger');
           }
           const targetTeam = teamState.teams[tIdx] || teamState.teams[0];
-          claimScavengerWord(p.actionValue, targetTeam ? targetTeam.id : null, p.name);
+          claimScavengerWord(p.actionValue, targetTeam ? targetTeam.id : null);
         } else if (p.actionType === 'SPIN_WHEEL') {
           if (currentView !== 'wheel') navigateTo('wheel');
+          const teamState = getGameTeamState('wheel');
+          if (teamState.teams[tIdx]) {
+            setActiveGameTeam('wheel', tIdx);
+          }
           spinWheel();
-          showToast(`🎡 ${p.name} spun the wheel!`, 'info');
+          const spinningTeam = teamState.teams[tIdx] || getActiveTeam('wheel');
+          showToast(`🎡 ${spinningTeam.name} spun the wheel!`, 'info');
         } else if (p.actionType === 'UNSCRAMBLE_GUESS' && p.actionValue) {
           const guess = sanitizeUnscrambleWord(p.actionValue);
           if (guess && guess === unState.targetWord) {
@@ -5074,7 +5292,7 @@
             unState.streak += 1;
             updateUnscrambleStatsUI();
             playWinChime();
-            showToast(`🔤 ${p.name} (${targetTeam.name}) solved "${guess}"! +${points} pts`, 'success');
+            showToast(`🔤 ${targetTeam.name} solved "${guess}"! +${points} pts`, 'success');
             startNewWord(true);
             broadcastLiveHostSnapshot();
           }
@@ -5096,11 +5314,11 @@
       }
     }
 
-    /* --- PLAYER CONTROLLER MODE (PHONE / SECOND TAB) --- */
+    /* --- PARTICIPANT CONTROLLER MODE (PHONE / SECOND TAB) --- */
     function joinLiveRoomAsPlayer(e) {
       if (e) e.preventDefault();
       const pin = (document.getElementById('joinRoomPinInput').value || '').trim().toUpperCase();
-      const name = (document.getElementById('joinPlayerNameInput').value || '').trim() || 'Player';
+      const name = (document.getElementById('joinPlayerNameInput').value || '').trim() || 'Participant';
       const teamIndex = parseInt(document.getElementById('joinPlayerTeamSelect').value, 10) || 0;
 
       if (pin.length < 4) {
@@ -5150,10 +5368,15 @@
     function openPlayerControllerOverlay() {
       const overlay = document.getElementById('playerControllerView');
       overlay.classList.remove('hidden');
-      const color = TEAM_COLORS[liveRoomState.teamIndex % TEAM_COLORS.length].hex;
+      const teams = getCurrentLobbyTeamsList();
+      const chosenTeam = teams[liveRoomState.teamIndex];
+      const color = chosenTeam ? chosenTeam.color : TEAM_COLORS[liveRoomState.teamIndex % TEAM_COLORS.length].hex;
+      const initialTeamName = chosenTeam ? chosenTeam.name : `Team ${liveRoomState.teamIndex + 1}`;
+
       document.getElementById('playerCtrlColorDot').style.backgroundColor = color;
-      document.getElementById('playerCtrlName').textContent = liveRoomState.playerName;
-      document.getElementById('playerCtrlTeam').textContent = `Team ${liveRoomState.teamIndex + 1}`;
+      document.getElementById('playerCtrlTeam').textContent = initialTeamName;
+      document.getElementById('playerCtrlFooterTeam').textContent = initialTeamName;
+      document.getElementById('playerCtrlName').textContent = `Member: ${liveRoomState.playerName}`;
       document.getElementById('playerCtrlRoomBadge').textContent = `PIN: ${liveRoomState.pin}`;
 
       renderPlayerControllerStage({ currentView: 'hub', teams: [] });
@@ -5182,8 +5405,7 @@
       if (teamObj) {
         document.getElementById('playerCtrlTeam').textContent = teamObj.name;
         document.getElementById('playerCtrlColorDot').style.backgroundColor = teamObj.color;
-        document.getElementById('playerCtrlScore').textContent =
-          snap.currentView === 'jeopardy' ? `$${teamObj.score.toLocaleString()}` : `${teamObj.score} pts`;
+        document.getElementById('playerCtrlScore').textContent = `${teamObj.score.toLocaleString()} pts`;
       }
 
       renderPlayerControllerStage(snap);
@@ -5211,7 +5433,6 @@
           if (alreadyFound) {
             return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-lg bg-emerald-500/30 border-b-2 border-emerald-400 text-white font-extrabold">${escapeHTML(token)}</span>`;
           }
-          // Every word looks identical and tapping wrong words does nothing visually or audibly
           return `<button type="button" onclick="triggerPlayerScavengerTap('${escapeHTML(norm).replace(/'/g, "\\'")}')" class="inline px-0.5 rounded text-slate-100 focus:outline-none">${escapeHTML(token)}</button>`;
         }).join('');
 
@@ -5229,7 +5450,7 @@
           </div>
 
           <form onsubmit="submitPlayerScavengerWord(event)" class="w-full flex gap-2">
-            <input id="playerScavInput" type="text" maxlength="40" placeholder="Or type spotted word..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-base font-bold text-white" />
+            <input id="playerScavInput" type="text" maxlength="40" placeholder="Or type spotted word for your team..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-base font-bold text-white" />
             <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-sky-600 text-slate-950 font-display font-black text-sm shadow-lg">Claim</button>
           </form>
         `;
@@ -5239,7 +5460,7 @@
       if (snap.currentView === 'wheel') {
         stage.innerHTML = `
           <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-extrabold uppercase">🎡 Spin the Wheel</span>
-          <h3 class="text-2xl font-display font-black text-white">Tap to Spin the Big Screen Wheel!</h3>
+          <h3 class="text-2xl font-display font-black text-white">Tap to Spin for Your Team!</h3>
           <button onclick="sendControllerAction('SPIN_WHEEL')" class="w-48 h-48 rounded-full bg-gradient-to-br from-pink-500 via-rose-600 to-amber-500 border-8 border-white/20 shadow-[0_0_50px_rgba(236,72,153,0.5)] font-display font-black text-2xl text-white active:scale-95 transition-transform">
             SPIN!
           </button>
@@ -5279,19 +5500,19 @@
 
       const buzzBannerHTML = snap.activeBuzzer
         ? `<div style="border-color:${snap.activeBuzzer.teamColor}" class="w-full p-3 rounded-2xl bg-slate-900 border-2 text-xs font-extrabold text-white">
-             🔔 <span style="color:${snap.activeBuzzer.teamColor}">${escapeHTML(snap.activeBuzzer.playerName)}</span> (${escapeHTML(snap.activeBuzzer.teamName)}) Buzzed First!
+             🔔 <span style="color:${snap.activeBuzzer.teamColor}">${escapeHTML(snap.activeBuzzer.teamName)}</span> Buzzed First!
            </div>`
         : '';
 
-      // Default / Jeopardy / Waiting Big Buzzer Controller
+      // Default / Jeopardy / Waiting Big Team Buzzer Controller
       stage.innerHTML = `
         <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-extrabold uppercase">
-          ${snap.currentView === 'jeopardy' ? '🏆 Jeopardy Buzzer' : '🎮 Live Game Controller'}
+          ${snap.currentView === 'jeopardy' ? '🏆 Jeopardy Team Buzzer' : '🎮 Live Team Controller'}
         </span>
         ${buzzBannerHTML}
         ${snap.jeopardyActiveClue
           ? `<div class="p-4 rounded-2xl bg-blue-950/70 border border-blue-500/40 w-full">
-               <span class="text-[11px] font-bold uppercase text-amber-300">${escapeHTML(snap.jeopardyActiveClue.category)} • $${snap.jeopardyActiveClue.value}</span>
+               <span class="text-[11px] font-bold uppercase text-amber-300">${escapeHTML(snap.jeopardyActiveClue.category)} • ${snap.jeopardyActiveClue.value} pts</span>
                <p class="text-sm sm:text-base font-bold text-white mt-1">${escapeHTML(snap.jeopardyActiveClue.question)}</p>
              </div>`
           : `<p class="text-sm text-slate-400">Hit the buzzer below when you're ready to answer!</p>`
@@ -5304,7 +5525,7 @@
 
     function triggerPlayerBuzz() {
       sendControllerAction('BUZZ', 'BUZZED');
-      showToast('🔔 Buzzed in!', 'success');
+      showToast('🔔 Buzzed in for your team!', 'success');
     }
 
     function triggerPlayerScavengerTap(normWord) {
@@ -5335,12 +5556,12 @@
       if (!inp || !inp.value.trim()) return;
       sendControllerAction('UNSCRAMBLE_GUESS', inp.value.trim());
       inp.value = '';
-      showToast('Submitted word guess!', 'info');
+      showToast('Submitted team word guess!', 'info');
     }
 
     function triggerPlayerBoardAnswer(choice) {
       sendControllerAction('BOARD_ANSWER', choice);
-      showToast(`Selected "${choice}"!`, 'info');
+      showToast(`Selected "${choice}" for your team!`, 'info');
     }
 
     window.onLiveBackendReady = function () {
@@ -5371,7 +5592,11 @@
         if (joinPin) {
           openLiveLobbyModal('join');
           const pinInput = document.getElementById('joinRoomPinInput');
-          if (pinInput) pinInput.value = joinPin.toUpperCase();
+          if (pinInput) {
+            pinInput.value = joinPin.toUpperCase();
+            handleJoinPinTyping(joinPin);
+          }
+          syncJoinTeamSelectOptions();
         }
       } catch (e) {}
     }
