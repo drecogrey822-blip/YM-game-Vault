@@ -163,12 +163,18 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <nav class="hidden lg:flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
           <button onclick="navigateTo('hub')" data-nav="hub" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Library</button>
-          <button onclick="navigateTo('jeopardy')" data-nav="jeopardy" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Jeopardy</button>
-          <button onclick="navigateTo('wheel')" data-nav="wheel" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Spin Wheel</button>
-          <button onclick="navigateTo('unscramble')" data-nav="unscramble" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Unscramble</button>
-          <button onclick="navigateTo('boardrace')" data-nav="boardrace" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Board Race</button>
-          <button onclick="navigateTo('scavenger')" data-nav="scavenger" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">Scavenger Hunt</button>
+          <button onclick="navigateTo('jeopardy')" data-nav="jeopardy" data-label="Jeopardy" class="nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">🔒 Jeopardy</button>
+          <button onclick="navigateTo('wheel')" data-nav="wheel" data-label="Spin Wheel" class="nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">🔒 Spin Wheel</button>
+          <button onclick="navigateTo('unscramble')" data-nav="unscramble" data-label="Unscramble" class="nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">🔒 Unscramble</button>
+          <button onclick="navigateTo('boardrace')" data-nav="boardrace" data-label="Board Race" class="nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">🔒 Board Race</button>
+          <button onclick="navigateTo('scavenger')" data-nav="scavenger" data-label="Scavenger Hunt" class="nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold transition-all">🔒 Scavenger Hunt</button>
         </nav>
+
+        <!-- Developer Vault Lock Status / Re-Lock Button -->
+        <button id="devLockHeaderBtn" onclick="handleDevLockHeaderClick()" title="Developer Vault Lock" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-extrabold transition-all">
+          <span id="devLockHeaderIcon">🔒</span>
+          <span id="devLockHeaderText" class="hidden sm:inline">Locked</span>
+        </button>
 
         <!-- Live Kahoot-Style Room / QR Join Button -->
         <button id="liveRoomNavBtn" onclick="openLiveLobbyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-fuchsia-600/25 transition-all">
@@ -290,19 +296,60 @@
       <!-- Library Header + Add Custom Game Button -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold text-white">Featured & Saved Games</h2>
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
+            <span>Featured & Saved Games</span>
+            <span id="hubVaultStatusBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs font-extrabold">🔒 Developer Locked</span>
+          </h2>
           <p class="text-sm text-slate-400">Progress, custom team names, and high scores are automatically saved to your browser.</p>
         </div>
-        <button onclick="openAddGameModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all shadow-sm">
-          <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Add Custom Game / Bookmark</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="hubRelockBtn" onclick="lockDeveloperVault()" class="hidden items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold text-sm border border-amber-500/35 transition-all">
+            <span>🔒 Re-Lock Games</span>
+          </button>
+          <button id="hubAddGameBtn" onclick="openAddGameModal()" class="hidden items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-all shadow-sm">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Custom Game / Bookmark</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Games Grid -->
-      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Developer Lock Gate Overlay Card (Shown on Games Tab until Developer Code is entered) -->
+      <div id="devLockedGateCard" class="rounded-3xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border-2 border-amber-500/40 p-8 sm:p-12 text-center shadow-2xl space-y-6">
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-3xl mx-auto shadow-lg shadow-amber-500/10">
+          🔒
+        </div>
+        <div class="max-w-lg mx-auto space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-black uppercase tracking-widest">
+            Anti-Cheat Protection Active
+          </span>
+          <h3 class="text-2xl sm:text-3xl font-display font-black text-white">
+            Games Vault Is Locked
+          </h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            To prevent Game Masters from previewing answers or editing boards early, access to all games is restricted. Enter the <strong>Developer Access Code</strong> to unlock the games library.
+          </p>
+        </div>
+
+        <form id="hubDevUnlockForm" onsubmit="submitDeveloperUnlock(event, 'hubDevCodeInput', 'hubDevUnlockBox')" class="max-w-sm mx-auto space-y-3">
+          <div id="hubDevUnlockBox" class="flex gap-2">
+            <input id="hubDevCodeInput"
+                   type="password"
+                   required
+                   autocomplete="off"
+                   placeholder="Enter Developer Code..."
+                   class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-bold tracking-widest text-white placeholder-slate-500 text-center" />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-black text-sm shadow-lg shadow-amber-500/20 transition-all">
+              Unlock
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Participants can still join an active Live Room via QR / PIN above.</p>
+        </form>
+      </div>
+
+      <!-- Games Grid (Hidden while locked so answers/editors cannot be inspected or opened) -->
+      <div id="gamesGrid" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Game 1: Jeopardy -->
         <div class="arcade-card rounded-2xl p-6 flex flex-col justify-between group">
           <div class="space-y-4">
@@ -451,67 +498,54 @@
     <!-- VIEW 2: JEOPARDY GAME                                     -->
     <!-- ========================================================= -->
     <section id="view-jeopardy" class="hidden space-y-6 animate-pop">
-      <!-- Live Buzzer Spotlight Banner on Main Screen (Displays ONLY Team Name & Color) -->
-      <div id="jeopardyBuzzerSpotlight" class="hidden rounded-2xl border-2 p-4 sm:p-5 bg-slate-900/95 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
-        <div class="flex items-center gap-3.5">
-          <div id="jpBuzzAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0 animate-bounce">
-            🔔
-          </div>
+      <!-- Top Controls & Header -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🏆</span>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-black uppercase tracking-wider">⚡ First Team Buzz-In!</span>
-              <span id="jpBuzzQueueText" class="text-xs font-semibold text-slate-400"></span>
-            </div>
-            <h3 id="jpBuzzHeadline" class="text-xl sm:text-2xl font-display font-black text-white mt-0.5">
-              Team 1 Buzzed In!
-            </h3>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Jeopardy!</h2>
+            <p class="text-xs text-slate-400">Select a clue tile, reveal the answer, and award or deduct team points.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 self-end sm:self-center">
-          <button type="button" onclick="clearJeopardyBuzzer()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 transition-all">
-            🔓 Unlock / Clear Buzzer
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="jeopardyCluesRemaining" class="px-3 py-1.5 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-extrabold">25 Left</span>
+          <button type="button" onclick="openJeopardyEditor()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition-all">
+            ✏️ Edit Board
           </button>
-        </div>
-      </div>
-
-      <!-- Top Control & Scoreboard Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">🏆</span>
-            <h2 class="text-2xl font-black text-white tracking-tight">JEOPARDY!</h2>
-            <span id="jeopardyCluesRemaining" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">25 Left</span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Select a point tile to reveal the clue. Manage up to 5 teams below.</p>
-        </div>
-
-        <!-- Board Actions -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="openJeopardyEditor()" class="px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 text-xs font-bold border border-indigo-500/40 transition-all flex items-center gap-1.5" title="Edit Categories, Clues & Answers">
-            <span>✏️ Edit Board</span>
+          <button type="button" onclick="resetJeopardyBoard(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all">
+            Reset Tiles
           </button>
-          <button onclick="resetGameTeamScores('jeopardy')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition-all" title="Zero out all team scores">
+          <button type="button" onclick="resetGameTeamScores('jeopardy')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 text-xs font-bold border border-slate-700 transition-all">
             Reset Scores
           </button>
-          <button onclick="resetJeopardyBoard(true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition-all" title="Reset Board Tiles">
-            Reset Board
-          </button>
         </div>
       </div>
 
-      <!-- Per-Game Team Roster & Scoreboard (Jeopardy) -->
+      <!-- Jeopardy-Specific Live Buzzer Banner -->
+      <div id="jeopardyBuzzerSpotlight" class="hidden rounded-2xl border-2 p-4 bg-slate-900/95 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop">
+        <div class="flex items-center gap-3">
+          <div id="jpBuzzAvatar" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black text-white shrink-0">🔔</div>
+          <div>
+            <div id="jpBuzzHeadline" class="text-lg font-display font-black text-white">Team 1 Buzzed In!</div>
+            <p id="jpBuzzQueueText" class="text-xs text-slate-400">Buzzer locked for this team</p>
+          </div>
+        </div>
+        <button type="button" onclick="clearJeopardyBuzzer()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
+          🔓 Clear Buzzer
+        </button>
+      </div>
+
+      <!-- Per-Game Team Scoreboard -->
       <div id="team-panel-jeopardy"></div>
 
-      <!-- Jeopardy Dynamic Grid Board (Responsive Horizontal Scroll on Very Small Screens) -->
-      <div class="overflow-x-auto pb-2">
-        <div id="jeopardyBoard" class="min-w-[680px] grid grid-cols-5 gap-2.5 sm:gap-3">
-          <!-- Categories and Clues generated by JS -->
-        </div>
+      <!-- Jeopardy Board Container -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 overflow-x-auto">
+        <div id="jeopardyBoard" class="grid gap-2.5 sm:gap-3"></div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 3: SPIN THE WHEEL (TEAM GAME & GENERAL RAFFLE MODES) -->
+    <!-- VIEW 3: SPIN THE WHEEL                                    -->
     <!-- ========================================================= -->
     <section id="view-wheel" class="hidden space-y-6 animate-pop">
       <!-- Mode Switcher Bar (Team Game vs. General Raffle) -->
@@ -537,7 +571,6 @@
       <div id="team-panel-wheel"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
         <!-- Left Column: Wheel Stage -->
         <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center relative overflow-hidden">
           <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -547,7 +580,6 @@
             </div>
             <div class="flex items-center gap-2">
               <div id="wheelCurrentTurnBadge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/35 text-xs font-bold flex items-center gap-1.5">
-                <!-- Populated by JS -->
               </div>
               <span id="wheelCountBadge" class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-bold">8 Slices</span>
             </div>
@@ -654,9 +686,7 @@
           </label>
 
           <!-- Editable Active Slices List -->
-          <div class="space-y-2 max-h-[280px] overflow-y-auto pr-1" id="wheelSlicesList">
-            <!-- Populated by JS -->
-          </div>
+          <div class="space-y-2 max-h-[280px] overflow-y-auto pr-1" id="wheelSlicesList"></div>
         </div>
       </div>
     </section>
@@ -664,191 +694,132 @@
     <!-- ========================================================= -->
     <!-- VIEW 4: UNSCRAMBLE THE WORDS                              -->
     <!-- ========================================================= -->
-    <section id="view-unscramble" class="hidden max-w-4xl mx-auto space-y-6 animate-pop">
-      <!-- Per-Game Team Roster & Scoreboard (Unscramble) -->
-      <div id="team-panel-unscramble"></div>
-
-      <!-- Top Stats & Settings Card -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
+    <section id="view-unscramble" class="hidden space-y-6 animate-pop">
+      <!-- Top Bar -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🔤</span>
           <div>
-            <label for="unscrambleCategory" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Category</label>
-            <select id="unscrambleCategory" onchange="startNewWord(true)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
-              <option value="all">🎲 All Categories</option>
-              <!-- Categories dynamically synced from word bank -->
-            </select>
-          </div>
-
-          <div>
-            <label for="unscrambleTimerToggle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Game Mode</label>
-            <select id="unscrambleTimerToggle" onchange="toggleUnscrambleTimerMode()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
-              <option value="relaxed">🧘 Relaxed (No Timer)</option>
-              <option value="timed">⏱️ Blitz (60s Countdown)</option>
-            </select>
-          </div>
-
-          <div class="pt-4 sm:pt-5">
-            <button onclick="openWordBankEditor()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 text-xs font-bold border border-emerald-500/40 transition-all flex items-center gap-1.5">
-              <span>📝 Edit Word Bank</span>
-              <span id="wordBankCountPill" class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-[10px]">0</span>
-            </button>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Unscramble the Words</h2>
+            <p class="text-xs text-slate-400">Solve scrambled words on your turn to earn points and build streaks!</p>
           </div>
         </div>
-
-        <!-- Active Turn, Streak, Timer -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div id="unscrambleTimerBox" class="hidden px-3.5 py-2 rounded-xl bg-rose-950/60 border border-rose-500/30 text-center">
-            <span class="block text-[10px] font-bold uppercase text-rose-300">Time</span>
-            <span id="unscrambleTimeDisplay" class="font-display font-black text-lg text-rose-400">60s</span>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center">
-            <span class="block text-[10px] font-bold uppercase text-slate-400">Streak</span>
-            <span id="unscrambleStreakDisplay" class="font-display font-black text-lg text-amber-400">0 🔥</span>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-left">
-            <span class="block text-[10px] font-bold uppercase text-slate-400">Answering Team</span>
-            <div id="unscrambleActiveTeamLabel" class="font-display font-black text-sm text-emerald-400 flex items-center gap-1.5 mt-0.5">
-              <!-- Populated by JS -->
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="unscrambleCategory" onchange="startNewWord(true)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none">
+            <option value="all">🎲 All Categories</option>
+          </select>
+          <select id="unscrambleTimerToggle" onchange="toggleUnscrambleTimerMode()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none">
+            <option value="relaxed">♾️ Relaxed Mode</option>
+            <option value="timed">⏱️ 60s Blitz Mode</option>
+          </select>
+          <button type="button" onclick="openWordBankEditor()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition-all">
+            📚 Word Bank (<span id="wordBankCountPill">28</span>)
+          </button>
         </div>
       </div>
 
-      <!-- Main Word Board -->
-      <div id="unscrambleBoardCard" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-7 shadow-xl">
-        <div class="space-y-2">
-          <span id="unscrambleWordBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">
-            Category: Animals
-          </span>
-          <p id="unscrambleHintText" class="text-sm text-slate-400 italic min-h-[20px]">
-            Tap the letters below or type on your keyboard to form the word!
-          </p>
-        </div>
+      <!-- Per-Game Team Scoreboard -->
+      <div id="team-panel-unscramble"></div>
 
-        <!-- Answer Slots -->
-        <div id="unscrambleAnswerSlots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[64px]">
-          <!-- Answer letter slots generated here -->
-        </div>
-
-        <!-- Scrambled Letter Pool -->
-        <div class="pt-2">
-          <p class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-3">Available Letters</p>
-          <div id="unscramblePoolSlots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[64px]">
-            <!-- Scrambled clickable tiles generated here -->
+      <!-- Main Word Puzzle Stage -->
+      <div id="unscrambleBoardCard" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div class="flex items-center gap-2">
+            <span id="unscrambleWordBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold uppercase">Category: ANIMALS</span>
+            <span id="unscrambleActiveTeamLabel" class="px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">Team 1</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="unscrambleTimerBox" class="hidden px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/35 text-xs font-black">
+              ⏱️ <span id="unscrambleTimeDisplay">60s</span>
+            </div>
+            <span class="text-xs font-bold text-slate-400">Streak: <strong id="unscrambleStreakDisplay" class="text-amber-400">0 🔥</strong></span>
           </div>
         </div>
 
+        <p id="unscrambleHintText" class="text-sm text-slate-400">Tap letters below or type on your keyboard!</p>
+
+        <!-- Answer Slots -->
+        <div id="unscrambleAnswerSlots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-[64px]"></div>
+
+        <!-- Letter Pool Tiles -->
+        <div id="unscramblePoolSlots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-2"></div>
+
         <!-- Action Controls -->
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-slate-800/80">
-          <button onclick="clearAnswerLetters()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 transition-all">
-            ⌫ Clear
-          </button>
-          <button onclick="reshuffleCurrentWord()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 transition-all">
-            🔀 Shuffle
-          </button>
-          <button onclick="useUnscrambleHint()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-sm font-semibold border border-amber-500/30 transition-all">
-            💡 Hint (-25 pts)
-          </button>
-          <button onclick="skipUnscrambleWord()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-sm font-semibold border border-rose-500/30 transition-all">
-            ⏭️ Skip Word
-          </button>
+        <div class="pt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" onclick="clearAnswerLetters()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">Clear</button>
+          <button type="button" onclick="reshuffleCurrentWord()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">🔀 Shuffle</button>
+          <button type="button" onclick="useUnscrambleHint()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-500/35">💡 Hint (-25 pts)</button>
+          <button type="button" onclick="skipUnscrambleWord()" class="px-4 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30">Skip Word →</button>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 5: TRIVIA BOARD RACE (MONOPOLY / SNAKES & LADDERS)   -->
+    <!-- VIEW 5: TRIVIA BOARD RACE                                 -->
     <!-- ========================================================= -->
     <section id="view-boardrace" class="hidden space-y-6 animate-pop">
-      <!-- Top Control & Rules Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="text-2xl">🎲</span>
-            <h2 class="text-2xl font-black text-white tracking-tight">TRIVIA BOARD RACE</h2>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">2× Right • 1× Wrong</span>
+      <!-- Top Controls -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎲</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Trivia Board Race</h2>
+            <p class="text-xs text-slate-400">Race to <strong id="brHeaderTargetText" class="text-amber-300">Tile 30</strong>! Right answer = <strong>2× roll</strong>, wrong = 1× roll.</p>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Roll the die, then answer a trivia question: <strong class="text-emerald-400">Correct = 2× dice steps</strong>, <strong class="text-rose-400">Wrong = 1× dice steps</strong>. First to <strong id="brHeaderTargetText" class="text-amber-300">Tile 30</strong> wins!
-          </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Customizable Tile Count Control -->
-          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700">
-            <label for="brTileCountInput" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Tiles:</label>
-            <input id="brTileCountInput"
-                   type="number"
-                   min="10"
-                   max="60"
-                   value="30"
-                   onchange="updateBoardRaceTileCount(this.value)"
-                   class="w-14 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-2 py-1 text-xs font-display font-black text-amber-300 text-center" />
-          </div>
-          <button onclick="openBoardRaceEditor()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-bold border border-amber-500/40 transition-all flex items-center gap-1.5">
-            <span>📝 Edit Questions</span>
-            <span id="brQuestionCountPill" class="px-1.5 py-0.5 rounded-full bg-amber-500/25 text-[10px]">0</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300">
+            <span>Tiles:</span>
+            <input id="brTileCountInput" type="number" min="10" max="60" value="30" onchange="updateBoardRaceTileCount(this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-amber-300 font-black text-center" />
+          </label>
+          <button type="button" onclick="openBoardRaceEditor()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow transition-all">
+            ✏️ Questions (<span id="brQuestionCountPill">14</span>)
           </button>
-          <button onclick="resetBoardRaceMatch()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all">
+          <button type="button" onclick="resetBoardRaceMatch()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
             Restart Race
           </button>
         </div>
       </div>
 
-      <!-- Per-Game Team Roster & Scoreboard (Board Race) -->
+      <!-- Per-Game Team Scoreboard -->
       <div id="team-panel-boardrace"></div>
 
-      <!-- Main Board & Dice Control Stage -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left 8 Cols: Winding Board -->
+        <!-- Left: Board Grid -->
         <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <div class="flex items-center gap-3">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Boost (+2)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Trap (-2)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> <span id="brLegendFinishLabel">Finish (30)</span></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="boardRaceLeaderText" class="font-bold text-amber-300">All teams at START</span>
+            <div class="flex items-center gap-3 text-slate-400">
+              <span>🚀 Boost (+2)</span>
+              <span>⚠️ Trap (-2)</span>
+              <span id="brLegendFinishLabel" class="text-amber-300 font-bold">Finish (30)</span>
             </div>
-            <span id="boardRaceLeaderText" class="font-bold text-slate-300">All teams at START</span>
           </div>
-
-          <!-- Serpentine Grid (Tiles 1 to N) -->
-          <div id="boardRaceGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5">
-            <!-- Populated dynamically by JS -->
-          </div>
+          <div id="boardRaceGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
         </div>
 
-        <!-- Right 4 Cols: Dice Roller & Match Feed -->
+        <!-- Right: Dice Roller & Race Log -->
         <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5">
-          <div class="text-center space-y-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">Current Turn</span>
-            <div id="boardRaceTurnBanner" class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-slate-950 border border-slate-800 text-sm font-extrabold text-white">
-              <!-- Populated by JS -->
+          <div class="text-center space-y-4">
+            <div id="boardRaceTurnBanner" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-white">
+              Team 1's Roll
             </div>
-          </div>
-
-          <!-- Interactive 3D-Styled Die Box -->
-          <div class="flex flex-col items-center justify-center py-4 bg-slate-950/80 border border-slate-800 rounded-2xl space-y-4">
-            <div id="boardRaceDiceBox"
-                 onclick="rollBoardRaceDice()"
-                 class="w-24 h-24 rounded-2xl bg-gradient-to-br from-white via-slate-100 to-slate-300 text-slate-950 border-4 border-amber-400 shadow-[0_10px_25px_rgba(251,191,36,0.28)] flex items-center justify-center cursor-pointer select-none hover:scale-105 active:scale-95 transition-transform">
-              <span id="boardRaceDiceFace" class="font-display font-black text-5xl">🎲</span>
+            <div id="boardRaceDiceBox" class="w-24 h-24 rounded-3xl bg-slate-950 border-2 border-amber-400/50 flex items-center justify-center mx-auto shadow-xl">
+              <span id="boardRaceDiceFace" class="text-5xl">🎲</span>
             </div>
-            <p id="boardRaceDiceSubtext" class="text-xs text-slate-400 font-medium px-4 text-center">
+            <p id="boardRaceDiceSubtext" class="text-xs text-slate-400 leading-relaxed">
               Roll the die (1–6) to draw your movement question!
             </p>
-            <button id="boardRaceRollBtn"
-                    onclick="rollBoardRaceDice()"
-                    class="w-full max-w-[220px] py-3 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 text-slate-950 font-display font-black text-base tracking-wide shadow-lg shadow-amber-500/25 transition-all active:scale-95">
-              ROLL DICE
+            <button id="boardRaceRollBtn" type="button" onclick="rollBoardRaceDice()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 text-slate-950 font-display font-black text-base shadow-lg transition-all">
+              🎲 ROLL DICE
             </button>
           </div>
 
-          <!-- Move Log -->
-          <div class="space-y-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Recent Moves</h3>
-            <div id="boardRaceLog" class="space-y-1.5 max-h-[190px] overflow-y-auto pr-1 text-xs">
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Race Activity Log</span>
+            <div id="boardRaceLog" class="space-y-2 max-h-[220px] overflow-y-auto text-xs">
               <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 text-slate-400">
-                Ready to race! Roll the dice to begin.
+                Roll the dice to begin the race!
               </div>
             </div>
           </div>
@@ -857,107 +828,77 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 6: SCAVENGER HUNT (PARAGRAPH KEYWORD FINDER)         -->
+    <!-- VIEW 6: SCAVENGER HUNT                                    -->
     <!-- ========================================================= -->
     <section id="view-scavenger" class="hidden space-y-6 animate-pop">
-      <!-- Top Control & Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="text-2xl">🔍</span>
-            <h2 id="scavHuntTitleDisplay" class="text-2xl font-black text-white tracking-tight">SCAVENGER HUNT</h2>
-            <span id="scavProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">0 Target Words</span>
+      <!-- Top Controls -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🔍</span>
+          <div>
+            <h2 id="scavHuntTitleDisplay" class="text-xl sm:text-2xl font-black text-white">SPACE EXPLORER WORD HUNT</h2>
+            <p class="text-xs text-slate-400">Click words inside the passage or type spotted keywords for the active team.</p>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Tap hidden target words in the passage! Every team hunts <strong class="text-cyan-300">simultaneously</strong> with independent word progress.
-          </p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Editable Countdown Timer Widget -->
-          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Countdown Timer Pill -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-xs">⏱️</span>
-            <input id="scavTimerDurationInput"
-                   type="number"
-                   min="10"
-                   max="3600"
-                   value="90"
-                   onchange="updateScavengerTimerDuration(this.value)"
-                   title="Edit timer duration (seconds)"
-                   class="w-14 bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-1.5 py-1 text-xs font-display font-black text-amber-300 text-center" />
-            <span class="text-[11px] font-bold text-slate-400">s</span>
             <span id="scavTimerClockDisplay" class="px-2 py-0.5 rounded-lg bg-slate-900 font-display font-black text-sm text-cyan-300 border border-slate-800">01:30</span>
-            <button id="scavTimerStartBtn" type="button" onclick="toggleScavengerTimer()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors">
-              Start
-            </button>
-            <button type="button" onclick="resetScavengerTimer()" title="Reset Timer" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
-              ↺
-            </button>
+            <button id="scavTimerStartBtn" type="button" onclick="toggleScavengerTimer()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors">Start</button>
+            <button type="button" onclick="resetScavengerTimer(true)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">↻</button>
           </div>
 
-          <button onclick="openScavengerEditor()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs font-bold border border-cyan-500/40 transition-all flex items-center gap-1.5">
-            <span>📝 Setup / Edit Hunt</span>
+          <button type="button" onclick="openScavengerEditor()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shadow transition-all">
+            ✏️ Edit Passage
           </button>
-          <button onclick="toggleScavengerHints()" id="scavToggleHintsBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 transition-all">
-            👁️ Show Word Bank
-          </button>
-          <button onclick="resetScavengerMatch()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all">
+          <button type="button" onclick="resetScavengerMatch()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
             Reset Hunt
           </button>
         </div>
       </div>
 
-      <!-- Per-Game Team Roster & Live Words-Found Tally (Main Screen) -->
+      <!-- Per-Game Team Scoreboard -->
       <div id="team-panel-scavenger"></div>
 
-      <!-- Main Passage & Word Tracker Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left 8 Cols: Interactive Paragraph Stage -->
-        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Read & Hunt Passage (Tap Only Highlights Correct Words)</span>
+        <!-- Left: Passage & Claim Input -->
+        <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="scavActiveTeamBanner" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-white">
-              <!-- Populated by JS -->
+              Hunting: Team 1
             </div>
+            <span id="scavProgressBadge" class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold">7 Target Words</span>
           </div>
 
-          <!-- Interactive Passage Container -->
-          <div id="scavPassageContainer" class="text-base sm:text-xl leading-relaxed sm:leading-loose text-slate-200 font-medium bg-slate-950/70 border border-slate-800/80 rounded-2xl p-5 sm:p-7 select-none">
-            <!-- Tokenized clickable words generated by JS -->
-          </div>
+          <div id="scavPassageContainer" class="p-5 rounded-2xl bg-slate-950/90 border border-slate-800 text-base sm:text-lg leading-relaxed text-slate-200"></div>
 
-          <!-- Quick Type-to-Claim Bar (Also great for host keyboard entry) -->
-          <form onsubmit="submitScavengerGuessForm(event)" class="flex flex-col sm:flex-row gap-2.5 pt-1">
-            <input id="scavHostGuessInput"
-                   type="text"
-                   maxlength="40"
-                   placeholder="Type a spotted word for the active team..."
-                   class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
-            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 font-display font-black text-sm shadow-lg shadow-cyan-500/20 transition-all">
-              Claim Word ✓
+          <form onsubmit="submitScavengerGuessForm(event)" class="flex gap-2">
+            <input id="scavHostGuessInput" type="text" maxlength="32" placeholder="Or type a spotted word here..." class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-bold text-white" />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-black text-sm transition-all">
+              Claim Word
             </button>
           </form>
         </div>
 
-        <!-- Right 4 Cols: Team Word Count Breakdown & Target Checklist -->
-        <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5">
-          <!-- Team Leaderboard Summary -->
+        <!-- Right: Team Progress Bars & Checklist -->
+        <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5">
           <div class="space-y-2.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Words Found by Team</h3>
-            <div id="scavTeamTallySummary" class="space-y-2">
-              <!-- Populated by JS -->
-            </div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Team Standings</h3>
+            <div id="scavTeamTallySummary" class="space-y-2"></div>
           </div>
 
-          <!-- Target Words Checklist (Shows active team's progress) -->
-          <div class="space-y-2.5 pt-3 border-t border-slate-800">
-            <div class="flex items-center justify-between">
-              <h3 id="scavChecklistHeaderTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Active Team Checklist</h3>
-              <span id="scavRemainingCountText" class="text-xs font-bold text-cyan-400">0 left</span>
+          <div class="border-t border-slate-800 pt-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 id="scavChecklistHeaderTitle" class="text-sm font-extrabold text-white">Team 1's Checklist</h4>
+                <span id="scavRemainingCountText" class="text-xs text-slate-400">7 left</span>
+              </div>
+              <button id="scavToggleHintsBtn" type="button" onclick="toggleScavengerHints()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700">
+                👁️ Show Word Bank
+              </button>
             </div>
-            <div id="scavTargetChips" class="flex flex-wrap gap-2">
-              <!-- Populated by JS -->
-            </div>
+            <div id="scavTargetChips" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
       </div>
@@ -966,66 +907,48 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- MODAL 1: JEOPARDY CLUE CARD                               -->
+  <!-- MODAL 1: JEOPARDY CLUE & SCORING MODAL                    -->
   <!-- ========================================================= -->
   <div id="jeopardyClueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-    <div class="bg-gradient-to-b from-blue-950 to-slate-950 border-2 border-blue-500/50 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-pop text-center">
-      <div class="flex items-center justify-between border-b border-blue-800/60 pb-4">
-        <span id="jpModalCategory" class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-blue-300">CATEGORY</span>
-        <span id="jpModalValue" class="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-lg">300 pts</span>
+    <div class="bg-slate-900 border-2 border-blue-500/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-center space-y-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <span id="jpModalCategory" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/35 text-xs font-extrabold uppercase tracking-wider">CATEGORY</span>
+        <span id="jpModalValue" class="font-display font-black text-xl text-amber-400">100 pts</span>
       </div>
 
-      <!-- Live Buzzer Indicator inside Clue Modal -->
-      <div id="jpModalBuzzerAlert" class="hidden p-3 rounded-2xl border-2 bg-slate-900/90 flex items-center justify-between gap-2 text-left">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl animate-bounce">🔔</span>
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Team Buzzed In!</span>
-            <span id="jpModalBuzzerText" class="text-sm font-extrabold text-white">Team 1</span>
-          </div>
-        </div>
-        <button type="button" onclick="clearJeopardyBuzzer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">
-          Clear
-        </button>
+      <!-- Live Buzzer Alert inside Clue Modal -->
+      <div id="jpModalBuzzerAlert" class="hidden p-3 rounded-2xl bg-slate-950 border-2 text-xs font-extrabold text-white flex items-center justify-center gap-2">
+        <span>🔔 Buzzed In:</span>
+        <span id="jpModalBuzzerText">Team 1</span>
       </div>
 
-      <!-- Clue Text -->
-      <div class="py-6 sm:py-8">
-        <p id="jpModalQuestion" class="text-xl sm:text-3xl font-bold text-white leading-snug">
-          Clue goes here...
-        </p>
+      <div class="py-4">
+        <p id="jpModalQuestion" class="text-xl sm:text-2xl font-bold text-white leading-snug">Clue question text goes here</p>
       </div>
 
-      <!-- Revealed Answer Box -->
-      <div id="jpModalAnswerBox" class="hidden p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40">
-        <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Correct Response</span>
-        <p id="jpModalAnswer" class="text-lg sm:text-2xl font-extrabold text-white">What is...?</p>
+      <div id="jpModalAnswerBox" class="hidden p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 space-y-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Correct Response</span>
+        <p id="jpModalAnswer" class="text-lg sm:text-xl font-extrabold text-white">What is the answer?</p>
       </div>
 
-      <!-- Step 1: Reveal Answer Button -->
       <div id="jpModalRevealStep">
-        <button onclick="revealJeopardyAnswer()" class="px-8 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-base tracking-wide shadow-lg shadow-amber-400/25 transition-all">
+        <button type="button" onclick="revealJeopardyAnswer()" class="w-full py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-black text-base shadow-lg transition-all">
           Reveal Answer
         </button>
       </div>
 
-      <!-- Step 2: Award / Deduct Buttons (Dynamic for Active / Buzz-in Team) -->
-      <div id="jpModalScoringStep" class="hidden space-y-4 pt-2 border-t border-slate-800/80">
+      <div id="jpModalScoringStep" class="hidden space-y-4 border-t border-slate-800 pt-4">
         <div class="space-y-2">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Select Buzz-In / Answering Team</p>
-          <div id="jpModalTeamSelector" class="flex flex-wrap items-center justify-center gap-2">
-            <!-- Quick team selector pills populated by JS -->
-          </div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Select Answering Team:</span>
+          <div id="jpModalTeamSelector" class="flex flex-wrap items-center justify-center gap-2"></div>
         </div>
-        <div id="jpModalScoreButtons" class="flex flex-wrap items-center justify-center gap-3">
-          <!-- Generated dynamically for selected team -->
-        </div>
+        <div id="jpModalScoreButtons" class="flex flex-wrap items-center justify-center gap-2.5"></div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: SPIN WHEEL WINNER (TEAM & RAFFLE MODES)          -->
+  <!-- MODAL 2: SPIN WHEEL WINNER                                -->
   <!-- ========================================================= -->
   <div id="wheelWinnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border-2 border-pink-500/50 rounded-3xl max-w-md w-full p-7 sm:p-8 text-center space-y-5 shadow-2xl animate-pop relative overflow-hidden">
@@ -1059,516 +982,366 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 3: ADD CUSTOM GAME BOOKMARK TO HUB                  -->
+  <!-- MODAL 3: JEOPARDY BOARD EDITOR                            -->
   <!-- ========================================================= -->
-  <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-white">Add Game to Vault</h3>
-        <button onclick="closeAddGameModal()" class="text-slate-400 hover:text-white p-1">✕</button>
-      </div>
-      <form onsubmit="saveCustomGame(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Game Title *</label>
-          <input id="customGameTitle" type="text" required maxlength="32" placeholder="e.g., Charades, Chess, Codenames" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-sm text-white" />
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Icon</label>
-            <input id="customGameIcon" type="text" maxlength="4" value="🎮" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center text-lg text-white" />
-          </div>
-          <div class="col-span-2">
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Genre / Tag</label>
-            <input id="customGameTag" type="text" maxlength="20" placeholder="e.g., Board Game" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-sm text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Description / House Rules</label>
-          <textarea id="customGameDesc" rows="2" maxlength="120" placeholder="Notes, rules, or why you want to play it..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-sm text-white"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">External Link (Optional)</label>
-          <input id="customGameUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-sm text-white" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAddGameModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25">Save to Library</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL 4: JEOPARDY BOARD CUSTOMIZER EDITOR                 -->
-  <!-- ========================================================= -->
-  <div id="jeopardyEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
-      <!-- Header -->
-      <div class="px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-950/60">
-        <div>
-          <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
-            <span>✏️ Jeopardy Board Editor</span>
-            <span id="jpEditorCatCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">5 Categories</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Edit category titles, point values, clues, and answers. Add or remove categories (3–6).</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="addJeopardyEditorCategory()" id="jpEditorAddCatBtn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs font-bold transition-all">
-            + Add Category
-          </button>
-          <button type="button" onclick="closeJeopardyEditor()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-        </div>
-      </div>
-
-      <!-- Scrollable Editor Grid -->
-      <div id="jeopardyEditorBody" class="p-5 overflow-y-auto flex-1 space-y-6">
-        <!-- Populated dynamically by JS -->
-      </div>
-
-      <!-- Footer Actions -->
-      <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="resetJeopardyToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition-all">
-            Reset to Default Board
-          </button>
-          <button type="button" onclick="exportCustomGameData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition-all">
-            ⬇ Export JSON
-          </button>
-          <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer transition-all">
-            ⬆ Import JSON
-            <input type="file" accept=".json" onchange="importCustomGameData(event)" class="hidden" />
-          </label>
-        </div>
+  <div id="jeopardyEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="closeJeopardyEditor()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold">Cancel</button>
-          <button type="button" onclick="saveJeopardyEditorChanges()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-bold shadow-lg shadow-blue-600/25">
-            Save & Apply Board
-          </button>
+          <h3 class="text-lg font-display font-black text-white">Customize Jeopardy Board</h3>
+          <span id="jpEditorCatCountBadge" class="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold">5 Categories</span>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL 5: UNSCRAMBLE WORD BANK MANAGER                     -->
-  <!-- ========================================================= -->
-  <div id="wordBankEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
-      <!-- Header -->
-      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
-        <div>
-          <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
-            <span>📝 Unscramble Word Bank Manager</span>
-            <span id="wbModalTotalBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 Words</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Add single words with hints, paste bulk word lists, or edit existing words.</p>
-        </div>
-        <button type="button" onclick="closeWordBankEditor()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-      </div>
-
-      <!-- Body -->
-      <div class="p-5 overflow-y-auto flex-1 space-y-5">
-        <!-- Add Single / Bulk Word Tabs -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-          <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <button type="button" id="wbTabSingleBtn" onclick="switchWordBankAddTab('single')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold transition-all">
-              + Single Word & Hint
-            </button>
-            <button type="button" id="wbTabBulkBtn" onclick="switchWordBankAddTab('bulk')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition-all">
-              📋 Bulk Add Words
-            </button>
-          </div>
-
-          <!-- Single Word Form -->
-          <form id="wbSingleForm" onsubmit="addSingleWordToBank(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="wbNewWord" type="text" required maxlength="24" placeholder="Word (letters only, e.g. GALAXY)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white uppercase font-bold" />
-            <input id="wbNewCategory" type="text" maxlength="20" placeholder="Category (e.g. Space)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
-            <input id="wbNewHint" type="text" maxlength="90" placeholder="Optional clue / hint..." class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
-            <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-colors">
-              Add Word
-            </button>
-          </form>
-
-          <!-- Bulk Add Form -->
-          <form id="wbBulkForm" onsubmit="addBulkWordsToBank(event)" class="hidden space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input id="wbBulkCategory" type="text" maxlength="20" placeholder="Category for batch (e.g. Custom)" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white" />
-              <p class="sm:col-span-2 text-xs text-slate-400 self-center">Separate words with commas or new lines. Optional format: <code class="text-emerald-300">WORD : Hint text</code></p>
-            </div>
-            <textarea id="wbBulkTextarea" rows="3" placeholder="ORBIT, ASTEROID : Rocky space object, SUPERNOVA : Exploding star" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm text-white"></textarea>
-            <div class="flex justify-end">
-              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors">
-                Import Batch Words
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Search & Filter Bar -->
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="wbSearchInput" type="text" oninput="renderWordBankList()" placeholder="Search words or hints..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-sm text-white" />
-          <select id="wbFilterCategory" onchange="renderWordBankList()" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none">
-            <option value="all">All Categories</option>
-          </select>
-        </div>
-
-        <!-- Word List -->
-        <div id="wbWordsListContainer" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Footer -->
-      <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="resetWordBankToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition-all">
-            Reset Default Words
-          </button>
-          <button type="button" onclick="exportCustomGameData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition-all">
-            ⬇ Export JSON
-          </button>
-          <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold cursor-pointer transition-all">
-            ⬆ Import JSON
+          <button id="jpEditorAddCatBtn" type="button" onclick="addJeopardyEditorCategory()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-bold">+ Add Category</button>
+          <button type="button" onclick="exportCustomGameData()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">Export JSON</button>
+          <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">
+            Import JSON
             <input type="file" accept=".json" onchange="importCustomGameData(event)" class="hidden" />
           </label>
+          <button type="button" onclick="closeJeopardyEditor()" class="p-1.5 text-slate-400 hover:text-white">✕</button>
         </div>
-        <button type="button" onclick="closeWordBankEditor()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-600/20">
-          Done
-        </button>
+      </div>
+
+      <div id="jeopardyEditorBody" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+
+      <div class="p-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="resetJeopardyToDefault()" class="px-4 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30">Reset to Default</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeJeopardyEditor()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="saveJeopardyEditorChanges()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Save Board</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 6: BOARD RACE DICE QUESTION CHALLENGE               -->
+  <!-- MODAL 4: UNSCRAMBLE WORD BANK EDITOR                      -->
+  <!-- ========================================================= -->
+  <div id="wordBankEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-lg font-display font-black text-white">Manage Unscramble Word Bank</h3>
+          <span id="wbModalTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">28 Words</span>
+        </div>
+        <button type="button" onclick="closeWordBankEditor()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Add Tabs -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <button id="wbTabSingleBtn" type="button" onclick="switchWordBankAddTab('single')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Single Word</button>
+            <button id="wbTabBulkBtn" type="button" onclick="switchWordBankAddTab('bulk')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Bulk Add</button>
+          </div>
+
+          <form id="wbSingleForm" onsubmit="addSingleWordToBank(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="wbNewWord" type="text" required maxlength="24" placeholder="WORD (A-Z)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white uppercase" />
+            <input id="wbNewCategory" type="text" maxlength="20" placeholder="Category (e.g. Science)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="wbNewHint" type="text" maxlength="90" placeholder="Optional clue hint..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">+ Add</button>
+          </form>
+
+          <form id="wbBulkForm" onsubmit="addBulkWordsToBank(event)" class="hidden space-y-2">
+            <input id="wbBulkCategory" type="text" maxlength="20" placeholder="Category for batch (e.g. Custom)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <textarea id="wbBulkTextarea" rows="3" placeholder="Comma or newline separated. Optional hint after colon:&#10;GALAXY: Star system&#10;COMET, NEBULA" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Import Batch</button>
+          </form>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-wrap gap-2">
+          <input id="wbSearchInput" type="text" oninput="renderWordBankList()" placeholder="Search words or hints..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+          <select id="wbFilterCategory" onchange="renderWordBankList()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"></select>
+        </div>
+
+        <div id="wbWordsListContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+        <button type="button" onclick="resetWordBankToDefault()" class="px-4 py-2 rounded-xl bg-rose-950/70 text-rose-300 text-xs font-bold border border-rose-500/30">Reset Defaults</button>
+        <button type="button" onclick="closeWordBankEditor()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: BOARD RACE QUESTION CHALLENGE                    -->
   <!-- ========================================================= -->
   <div id="boardRaceQuestionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/50 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-pop text-center">
-      <!-- Top Roll Multiplier Banner -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-        <div id="brModalTeamBadge" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-white">
-          <!-- Team pill -->
+    <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center space-y-5 shadow-2xl animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="brModalTeamBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-white">Team 1's Challenge</span>
+        <span id="brModalDiceRolled" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black">Rolled: 4</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/35 text-emerald-300">
+          ✓ Right: <strong id="brModalDoubleSteps">+8 Spaces (2×)</strong>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="brModalDiceRolled" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-display font-black text-sm">
-            Rolled: 4
-          </span>
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+          ✕ Wrong: <strong id="brModalSingleSteps">+4 Spaces (1×)</strong>
         </div>
       </div>
 
-      <!-- Stakes Explanation -->
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-bold">
-          ✓ Right Answer: <span id="brModalDoubleSteps" class="font-display font-black text-sm">+8 Spaces (2×)</span>
-        </div>
-        <div class="p-2.5 rounded-xl bg-rose-950/50 border border-rose-500/30 text-rose-300 font-bold">
-          ✕ Wrong Answer: <span id="brModalSingleSteps" class="font-display font-black text-sm">+4 Spaces (1×)</span>
-        </div>
+      <div>
+        <span id="brModalCategory" class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">SCIENCE</span>
+        <h3 id="brModalQuestionText" class="text-xl sm:text-2xl font-bold text-white mt-1.5">Question text?</h3>
       </div>
 
-      <!-- Question Prompt -->
-      <div class="py-3">
-        <span id="brModalCategory" class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-2">TRIVIA CHALLENGE</span>
-        <p id="brModalQuestionText" class="text-xl sm:text-2xl font-bold text-white leading-snug">
-          Question goes here...
-        </p>
-      </div>
+      <!-- Multiple Choice Grid -->
+      <div id="brModalChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-      <!-- Multiple-Choice Options OR Host Reveal -->
-      <div id="brModalChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-        <!-- Populated if question has choices -->
-      </div>
-
-      <!-- Host / Open-Ended Answer Reveal Fallback -->
-      <div id="brModalHostControls" class="hidden space-y-4">
-        <div id="brModalAnswerRevealBox" class="hidden p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40">
-          <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Answer</span>
-          <p id="brModalAnswerText" class="text-lg font-extrabold text-white mt-0.5"></p>
+      <!-- Open-ended Host Controls -->
+      <div id="brModalHostControls" class="hidden space-y-3">
+        <div id="brModalAnswerRevealBox" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40">
+          <span class="text-[11px] uppercase font-bold text-emerald-400">Answer:</span>
+          <p id="brModalAnswerText" class="text-lg font-extrabold text-white"></p>
         </div>
-        <button id="brModalRevealBtn" type="button" onclick="revealBoardRaceHostAnswer()" class="px-7 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-sm">
-          Reveal Answer
-        </button>
-        <div id="brModalJudgeButtons" class="hidden flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onclick="resolveBoardRaceQuestion(true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">
-            ✓ Got It Right (Move 2×)
-          </button>
-          <button type="button" onclick="resolveBoardRaceQuestion(false)" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg">
-            ✕ Got It Wrong (Move 1×)
-          </button>
+        <button id="brModalRevealBtn" type="button" onclick="revealBoardRaceHostAnswer()" class="w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">Reveal Answer</button>
+        <div id="brModalJudgeButtons" class="hidden grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="resolveBoardRaceQuestion(true)" class="py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">✓ Correct (2× Move)</button>
+          <button type="button" onclick="resolveBoardRaceQuestion(false)" class="py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">✕ Wrong (1× Move)</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 7: BOARD RACE QUESTION BANK EDITOR                  -->
+  <!-- MODAL 6: BOARD RACE QUESTION EDITOR                       -->
   <!-- ========================================================= -->
-  <div id="boardRaceEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
-        <div>
-          <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
-            <span>🎲 Board Race Question Editor</span>
-            <span id="brEditorTotalBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 Questions</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Add multiple-choice or open-ended trivia questions for your dice challenges.</p>
+  <div id="boardRaceEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg font-display font-black text-white">Board Race Questions</h3>
+          <span id="brEditorTotalBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">14 Questions</span>
         </div>
-        <button type="button" onclick="closeBoardRaceEditor()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeBoardRaceEditor()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <div class="p-5 overflow-y-auto flex-1 space-y-5">
-        <!-- Add Question Form -->
-        <form onsubmit="addBoardRaceQuestion(event)" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="brNewCat" type="text" maxlength="20" placeholder="Category (e.g. Science)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm text-white" />
-            <input id="brNewQ" type="text" required maxlength="140" placeholder="Question prompt..." class="sm:col-span-9 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm text-white" />
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <form onsubmit="addBoardRaceQuestion(event)" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="brNewCat" type="text" placeholder="Category" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="brNewQ" type="text" required placeholder="Question..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="brNewA" type="text" required maxlength="60" placeholder="Correct Answer *" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/50 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-emerald-200 font-semibold" />
-            <input id="brNewDecoys" type="text" maxlength="140" placeholder="Optional wrong choices (comma-separated for multiple choice)" class="sm:col-span-6 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm text-slate-300" />
-            <button type="submit" class="sm:col-span-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors">
-              + Add
-            </button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="brNewA" type="text" required placeholder="Correct Answer" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-emerald-300 font-bold" />
+            <input id="brNewDecoys" type="text" placeholder="Wrong choices (comma-separated, optional)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
           </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">+ Add Question</button>
         </form>
 
-        <!-- Existing Questions List -->
-        <div id="brQuestionsListContainer" class="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="brQuestionsListContainer" class="space-y-2"></div>
       </div>
 
-      <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onclick="resetBoardRaceQuestionsDefault()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition-all">
-          Reset Default Questions
-        </button>
-        <button type="button" onclick="closeBoardRaceEditor()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold shadow-lg">
-          Done
-        </button>
+      <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+        <button type="button" onclick="resetBoardRaceQuestionsDefault()" class="px-4 py-2 rounded-xl bg-rose-950/70 text-rose-300 text-xs font-bold border border-rose-500/30">Reset Defaults</button>
+        <button type="button" onclick="closeBoardRaceEditor()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Done</button>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 8: KAHOOT-STYLE LIVE ROOM & QR CODE LOBBY           -->
+  <!-- MODAL 7: SCAVENGER HUNT SETUP EDITOR                      -->
   <!-- ========================================================= -->
-  <div id="liveLobbyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-    <div class="bg-slate-900 border-2 border-fuchsia-500/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-pop max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-        <div>
-          <h3 class="text-2xl font-display font-black text-white flex items-center gap-2">
-            <span>📡 Live Team Multiplayer Room</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Multiple participants can join each team via QR or PIN. Only team names & scores show on the main screen!</p>
-        </div>
-        <button onclick="closeLiveLobbyModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+  <div id="scavengerEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-display font-black text-white">Customize Scavenger Hunt</h3>
+        <button type="button" onclick="closeScavengerEditor()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <!-- Mode Switcher Tabs: Host Room vs Join Room -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
-        <button id="lobbyTabHostBtn" onclick="switchLiveLobbyTab('host')" class="py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm transition-all">
-          🖥️ Host Game Room
-        </button>
-        <button id="lobbyTabJoinBtn" onclick="switchLiveLobbyTab('join')" class="py-2.5 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all">
-          📱 Join as Participant
-        </button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="loadScavengerPreset('space')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-cyan-300">🚀 Space Preset</button>
+        <button type="button" onclick="loadScavengerPreset('scripture')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-amber-300">📖 Wisdom Preset</button>
+        <button type="button" onclick="loadScavengerPreset('nature')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-emerald-300">🌴 Rainforest Preset</button>
       </div>
 
-      <!-- Cloud Realtime Sync Status & Config Drawer (Supports Supabase & Firebase) -->
-      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span id="firebaseSyncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span id="firebaseSyncStatusText" class="text-xs font-bold text-slate-300">Mode: Connecting Cloud...</span>
-          </div>
-          <button type="button" onclick="toggleFirebaseConfigDrawer()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold border border-slate-700 transition-all">
-            ⚡ Supabase / Cloud Setup
-          </button>
-        </div>
-
-        <div id="firebaseConfigDrawer" class="hidden pt-2 border-t border-slate-800 space-y-3">
-          <!-- Provider Toggle -->
-          <div class="flex items-center gap-2">
-            <button type="button" id="cloudProviderSupabaseBtn" onclick="switchCloudProviderTab('supabase')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">
-              ⚡ Supabase Realtime (No Tables Needed)
-            </button>
-            <button type="button" id="cloudProviderFirebaseBtn" onclick="switchCloudProviderTab('firebase')" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">
-              🔥 Firebase Firestore
-            </button>
-          </div>
-
-          <!-- Supabase Form -->
-          <div id="cloudSupabaseForm" class="space-y-2">
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              In <strong>Supabase → Project Settings → Data API / API Keys</strong>, copy your <strong>Project URL</strong> and <strong>Publishable key</strong> (<code class="text-emerald-300">sb_publishable_...</code>). No database tables needed!
-            </p>
-            <input id="supabaseUrlInput" type="url" value="https://srqiqyixahvzlwlrneqi.supabase.co" placeholder="https://your-project-id.supabase.co" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none font-mono text-xs text-emerald-300" />
-            <input id="supabaseAnonKeyInput" type="text" value="sb_publishable_pEIMkmgGqy6-upaMcYJ4GQ_W1WdBchQ" placeholder="sb_publishable_... or eyJ... (Publishable / anon key)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none font-mono text-xs text-emerald-300" />
-          </div>
-
-          <!-- Firebase Form -->
-          <div id="cloudFirebaseForm" class="hidden space-y-2">
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Paste your Firebase Web App <code class="text-amber-300">firebaseConfig</code> JSON from <strong>Firebase Console → Project Settings</strong>.
-            </p>
-            <textarea id="firebaseConfigTextarea" rows="3" placeholder='{"apiKey":"AIza...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","appId":"1:123:web:abc"}' class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none font-mono text-xs text-amber-300"></textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="clearSavedFirebaseConfig()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-xs font-semibold">
-              Reset to Default
-            </button>
-            <button type="button" onclick="saveAndConnectFirebaseConfig()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
-              Save & Connect Cloud
-            </button>
+      <form onsubmit="saveScavengerHuntConfig(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="scavEditTitle" type="text" required placeholder="Hunt Title" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
+          <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700">
+            <span class="text-xs text-slate-400">Sec:</span>
+            <input id="scavEditTimerSeconds" type="number" min="10" max="3600" value="90" class="w-full bg-transparent text-xs font-bold text-cyan-300 focus:outline-none" />
           </div>
         </div>
-      </div>
-
-      <!-- HOST VIEW -->
-      <div id="lobbyHostSection" class="space-y-5">
-        <div id="lobbyNotHostingBox" class="text-center py-6 space-y-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-6">
-          <div class="text-4xl">📲</div>
-          <h4 class="text-lg font-extrabold text-white">Start a Live Team QR Session</h4>
-          <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Generate an instant Room PIN and scannable QR code. Multiple participants can join each team on their phones while the main screen tracks team scores.
-          </p>
-          <button onclick="hostNewLiveRoom()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-sm shadow-lg">
-            Generate QR Code & Room PIN
-          </button>
+        <textarea id="scavEditParagraph" rows="4" required placeholder="Paste passage paragraph..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
+        <input id="scavEditWords" type="text" required placeholder="Target words separated by commas (e.g. astronaut, nebula, comets)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-cyan-300 font-bold" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeScavengerEditor()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-extrabold">Save Hunt</button>
         </div>
-
-        <div id="lobbyActiveHostBox" class="hidden space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-slate-950/90 border border-slate-800 rounded-2xl p-5">
-            <!-- QR Code Canvas Container -->
-            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3.5 rounded-2xl shadow-inner mx-auto">
-              <div id="liveRoomQrContainer"></div>
-            </div>
-
-            <!-- Room PIN & Join Link -->
-            <div class="sm:col-span-7 space-y-3 text-center sm:text-left">
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-wider">
-                ● Room Live & Accepting Teams
-              </span>
-              <div>
-                <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Game PIN</span>
-                <span id="liveHostPinDisplay" class="font-display font-black text-4xl sm:text-5xl tracking-widest text-amber-400">------</span>
-              </div>
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                <button onclick="copyLiveJoinLink()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition-all">
-                  📋 Copy Join Link
-                </button>
-                <button onclick="openSimulatorPlayerTab()" class="px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 text-xs font-bold border border-indigo-500/40 transition-all">
-                  ↗ Test Participant Tab
-                </button>
-                <button onclick="stopHostingLiveRoom()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-500/30 transition-all">
-                  End Room
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Team Roster Setup & Live Participant Grouping (Host Lobby Only) -->
-          <div class="space-y-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Teams & Joined Participants</span>
-                <span class="block text-[11px] text-slate-400">Edit team names below (syncs to all games & participant phones).</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="liveConnectedCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">0 Participants</span>
-                <button type="button" id="lobbyAddTeamBtn" onclick="addTeamAcrossAllGames()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-bold transition-all">
-                  + Add Team
-                </button>
-              </div>
-            </div>
-
-            <div id="liveLobbyTeamsBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Populated dynamically with editable team names & grouped member lists -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- JOIN AS PARTICIPANT VIEW -->
-      <form id="lobbyJoinSection" onsubmit="joinLiveRoomAsPlayer(event)" class="hidden space-y-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">6-Digit Game PIN *</label>
-            <input id="joinRoomPinInput" type="text" required maxlength="6" oninput="handleJoinPinTyping(this.value)" placeholder="e.g. 482910" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-fuchsia-500 focus:outline-none font-display font-black text-xl tracking-widest text-amber-300 uppercase text-center" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Your Nickname *</label>
-            <input id="joinPlayerNameInput" type="text" required maxlength="16" placeholder="e.g. Alex" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-fuchsia-500 focus:outline-none text-sm font-bold text-white" />
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="joinPlayerTeamSelect" class="block text-xs font-bold uppercase text-slate-400">Choose Your Team *</label>
-            <span id="joinTeamSyncHint" class="text-[11px] font-semibold text-emerald-400">Multiple participants can join the same team</span>
-          </div>
-          <select id="joinPlayerTeamSelect" class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-fuchsia-500 focus:outline-none text-sm font-extrabold text-white">
-            <!-- Dynamically populated with custom team names -->
-          </select>
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-black text-base shadow-lg">
-          🚀 Join Team & Play
-        </button>
       </form>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 9: SCAVENGER HUNT PASSAGE & TARGET WORDS SETUP      -->
+  <!-- MODAL 8: ADD CUSTOM GAME / BOOKMARK MODAL                 -->
   <!-- ========================================================= -->
-  <div id="scavengerEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
-        <div>
-          <h3 class="text-xl font-extrabold text-white flex items-center gap-2">
-            <span>🔍 Scavenger Hunt Setup</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Input the paragraph, target words, and round timer duration.</p>
+  <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-display font-black text-white">Add Custom Game / Bookmark</h3>
+        <button type="button" onclick="closeAddGameModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="saveCustomGame(event)" class="space-y-3">
+        <div class="flex gap-2">
+          <input id="customGameIcon" type="text" maxlength="4" placeholder="🎮" class="w-16 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-center text-lg" />
+          <input id="customGameTitle" type="text" required maxlength="32" placeholder="Game Title" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
         </div>
-        <button type="button" onclick="closeScavengerEditor()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+        <input id="customGameTag" type="text" maxlength="20" placeholder="Genre / Tag (e.g. Party, Card Game)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+        <textarea id="customGameDesc" rows="2" maxlength="140" placeholder="Short description or rules reminder..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+        <input id="customGameUrl" type="url" placeholder="Optional external URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddGameModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Save to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 9: LIVE MULTIPLAYER QR & ROOM LOBBY MODAL           -->
+  <!-- ========================================================= -->
+  <div id="liveLobbyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📡</span>
+          <h3 class="text-lg font-display font-black text-white">Live QR Multiplayer Room</h3>
+        </div>
+        <button type="button" onclick="closeLiveLobbyModal()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <form onsubmit="saveScavengerHuntConfig(event)" class="p-6 overflow-y-auto flex-1 space-y-5">
-        <!-- Quick Presets -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold uppercase text-slate-400">Quick Presets:</span>
-          <button type="button" onclick="loadScavengerPreset('space')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold border border-slate-700">🚀 Space Explorer</button>
-          <button type="button" onclick="loadScavengerPreset('scripture')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700">📖 Wisdom & Courage</button>
-          <button type="button" onclick="loadScavengerPreset('nature')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-slate-700">🌿 Rainforest Safari</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-8">
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Hunt Title</label>
-            <input id="scavEditTitle" type="text" required maxlength="45" placeholder="e.g., Space Explorer Word Hunt" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-bold text-white" />
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Cloud Sync Status Banner -->
+        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="firebaseSyncStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="firebaseSyncStatusText" class="text-xs font-bold text-emerald-300">Checking sync...</span>
           </div>
-          <div class="sm:col-span-4">
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Timer (Seconds)</label>
-            <input id="scavEditTimerSeconds" type="number" min="10" max="3600" value="90" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-display font-black text-amber-300 text-center" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Paragraph / Passage *</label>
-          <textarea id="scavEditParagraph" rows="5" required placeholder="Paste or type the paragraph players will search through..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm text-slate-200 leading-relaxed"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Correct Words to Find (Comma or Newline Separated) *</label>
-          <textarea id="scavEditWords" rows="3" required placeholder="e.g., galaxy, nebula, astronaut, orbit, telescope" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm font-bold text-cyan-300"></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">Matching is case-insensitive and ignores punctuation around words in the paragraph.</p>
-        </div>
-
-        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeScavengerEditor()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-slate-950 text-sm font-extrabold shadow-lg">
-            Save & Start Hunt
+          <button type="button" onclick="toggleFirebaseConfigDrawer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">
+            ⚙️ Cloud Settings
           </button>
+        </div>
+
+        <!-- Collapsible Cloud Settings Drawer -->
+        <div id="firebaseConfigDrawer" class="hidden p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+          <div class="flex items-center gap-2">
+            <button id="cloudProviderSupabaseBtn" type="button" onclick="switchCloudProviderTab('supabase')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Supabase</button>
+            <button id="cloudProviderFirebaseBtn" type="button" onclick="switchCloudProviderTab('firebase')" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Firebase</button>
+          </div>
+          <div id="cloudSupabaseForm" class="space-y-2">
+            <input id="supabaseUrlInput" type="text" placeholder="Supabase Project URL" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="supabaseAnonKeyInput" type="text" placeholder="Supabase Anon / Publishable Key" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <div id="cloudFirebaseForm" class="hidden">
+            <textarea id="firebaseConfigTextarea" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="saveAndConnectFirebaseConfig()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save & Connect</button>
+            <button type="button" onclick="clearSavedFirebaseConfig()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Reset Default</button>
+          </div>
+        </div>
+
+        <!-- Host vs Join Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+          <button id="lobbyTabHostBtn" type="button" onclick="switchLiveLobbyTab('host')" class="py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm">Host Room (Big Screen)</button>
+          <button id="lobbyTabJoinBtn" type="button" onclick="switchLiveLobbyTab('join')" class="py-2.5 rounded-xl text-slate-400 font-bold text-xs sm:text-sm">Join as Player (Phone)</button>
+        </div>
+
+        <!-- HOST SECTION -->
+        <div id="lobbyHostSection" class="space-y-4">
+          <div id="lobbyNotHostingBox" class="text-center py-6 space-y-4">
+            <p class="text-sm text-slate-300">Start a live room to generate a 6-digit PIN and scannable QR code for players.</p>
+            <button type="button" onclick="hostNewLiveRoom()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white font-display font-black text-sm shadow-lg">
+              🚀 Create Live Room
+            </button>
+          </div>
+
+          <div id="lobbyActiveHostBox" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+              <div class="flex flex-col items-center justify-center bg-white p-3 rounded-2xl mx-auto">
+                <div id="liveRoomQrContainer"></div>
+              </div>
+              <div class="space-y-3 text-center sm:text-left">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">Room PIN</span>
+                  <div id="liveHostPinDisplay" class="font-display font-black text-4xl tracking-widest text-white">------</div>
+                </div>
+                <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                  <button type="button" onclick="copyLiveJoinLink()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">📋 Copy Link</button>
+                  <button type="button" onclick="openSimulatorPlayerTab()" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 border border-indigo-500/40 text-xs font-bold text-indigo-200">↗ Test Player Tab</button>
+                </div>
+                <button type="button" onclick="stopHostingLiveRoom()" class="px-3 py-1.5 rounded-xl bg-rose-950/70 text-rose-300 text-xs font-bold border border-rose-500/30">End Room</button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="liveConnectedCountBadge" class="text-xs font-extrabold text-slate-300">0 Participants</span>
+                <button id="lobbyAddTeamBtn" type="button" onclick="addTeamAcrossAllGames()" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ Add Team</button>
+              </div>
+              <div id="liveLobbyTeamsBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JOIN SECTION -->
+        <div id="lobbyJoinSection" class="hidden">
+          <form onsubmit="joinLiveRoomAsPlayer(event)" class="space-y-3.5 bg-slate-950/90 border border-slate-800 rounded-2xl p-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">6-Digit Room PIN</label>
+              <input id="joinRoomPinInput" type="text" required maxlength="6" oninput="handleJoinPinTyping(this.value)" placeholder="123456" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 font-display font-black text-xl tracking-widest text-center text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Your Name / Nickname</label>
+              <input id="joinPlayerNameInput" type="text" required maxlength="20" placeholder="Enter your name" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-400">Select Your Team</label>
+                <span id="joinTeamSyncHint" class="text-[11px] text-emerald-400"></span>
+              </div>
+              <select id="joinPlayerTeamSelect" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white"></select>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white font-display font-black text-base shadow-lg">
+              Join Team Buzzer!
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 10: DEVELOPER PASSCODE UNLOCK PROMPT                -->
+  <!-- ========================================================= -->
+  <div id="devUnlockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div id="devUnlockModalCard" class="bg-slate-900 border-2 border-amber-500/45 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center space-y-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-extrabold uppercase tracking-wider">🔒 Developer Lock</span>
+        <button type="button" onclick="closeDevUnlockModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-4xl">🛡️</div>
+        <h3 class="text-xl font-display font-black text-white">Developer Passcode Required</h3>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Enter the developer secret code to unlock the Games tab and prevent unauthorized board previews.
+        </p>
+      </div>
+      <form onsubmit="submitDeveloperUnlock(event, 'modalDevCodeInput', 'devUnlockModalCard')" class="space-y-3">
+        <input id="modalDevCodeInput"
+               type="password"
+               required
+               autocomplete="off"
+               placeholder="Enter Developer Code..."
+               class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-base font-bold tracking-widest text-white placeholder-slate-500 text-center" />
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeDevUnlockModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-black text-sm shadow-lg">Unlock Games</button>
         </div>
       </form>
     </div>
@@ -1787,8 +1560,182 @@
 
   <script>
     /* ========================================================================
-       1. GLOBAL STATE, PER-GAME TEAMS (MAX 5), AUDIO ENGINE & NAVIGATION
+       1. DEVELOPER GAME LOCK, GLOBAL STATE, PER-GAME TEAMS & NAVIGATION
        ======================================================================== */
+    /**
+     * DEVELOPER-ONLY GAME LOCK CONFIGURATION
+     * ------------------------------------------------------------------------
+     * The games tab and all game views remain locked until the developer enters
+     * the secret passcode. We store the SHA-256 hex digest rather than plaintext.
+     *
+     * Default Developer Passcode: DEV822
+     * To set your own custom passcode, run in browser DevTools console:
+     *   crypto.subtle.digest('SHA-256', new TextEncoder().encode('YOUR_CODE'))
+     *     .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
+     * and paste the resulting 64-character hex string below:
+     */
+    const DEV_UNLOCK_SHA256_HASH = '1216c563a84588a41e82599a016a3d49927104e2337d3d970533489055e14242';
+    const DEV_SESSION_STORAGE_KEY = 'gv_dev_vault_unlocked_v1';
+
+    let isDeveloperVaultUnlocked = false;
+    let pendingTargetViewAfterUnlock = null;
+
+    async function sha256Hex(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function initDeveloperLockState() {
+      try {
+        isDeveloperVaultUnlocked = sessionStorage.getItem(DEV_SESSION_STORAGE_KEY) === 'true';
+      } catch (e) {
+        isDeveloperVaultUnlocked = false;
+      }
+      syncDeveloperLockUI();
+    }
+
+    function syncDeveloperLockUI() {
+      const gateCard = document.getElementById('devLockedGateCard');
+      const gamesGrid = document.getElementById('gamesGrid');
+      const statusBadge = document.getElementById('hubVaultStatusBadge');
+      const relockBtn = document.getElementById('hubRelockBtn');
+      const addGameBtn = document.getElementById('hubAddGameBtn');
+      const headerBtn = document.getElementById('devLockHeaderBtn');
+      const headerIcon = document.getElementById('devLockHeaderIcon');
+      const headerText = document.getElementById('devLockHeaderText');
+
+      if (gateCard && gamesGrid) {
+        if (isDeveloperVaultUnlocked) {
+          gateCard.classList.add('hidden');
+          gamesGrid.classList.remove('hidden');
+          gamesGrid.classList.add('grid');
+        } else {
+          gateCard.classList.remove('hidden');
+          gamesGrid.classList.add('hidden');
+          gamesGrid.classList.remove('grid');
+        }
+      }
+
+      if (statusBadge) {
+        statusBadge.textContent = isDeveloperVaultUnlocked ? '🔓 Developer Unlocked' : '🔒 Developer Locked';
+        statusBadge.className = isDeveloperVaultUnlocked
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-xs font-extrabold'
+          : 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs font-extrabold';
+      }
+
+      if (relockBtn && addGameBtn) {
+        if (isDeveloperVaultUnlocked) {
+          relockBtn.classList.remove('hidden');
+          relockBtn.classList.add('inline-flex');
+          addGameBtn.classList.remove('hidden');
+          addGameBtn.classList.add('inline-flex');
+        } else {
+          relockBtn.classList.add('hidden');
+          relockBtn.classList.remove('inline-flex');
+          addGameBtn.classList.add('hidden');
+          addGameBtn.classList.remove('inline-flex');
+        }
+      }
+
+      if (headerBtn && headerIcon && headerText) {
+        if (isDeveloperVaultUnlocked) {
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-amber-500/25 text-emerald-300 hover:text-amber-300 border border-emerald-500/35 text-xs font-extrabold transition-all';
+          headerIcon.textContent = '🔓';
+          headerText.textContent = 'Lock Vault';
+        } else {
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-extrabold transition-all';
+          headerIcon.textContent = '🔒';
+          headerText.textContent = 'Locked';
+        }
+      }
+
+      document.querySelectorAll('.game-nav-pill').forEach(pill => {
+        const label = pill.dataset.label || '';
+        pill.textContent = isDeveloperVaultUnlocked ? label : `🔒 ${label}`;
+      });
+    }
+
+    function openDevUnlockModal(targetView = null) {
+      pendingTargetViewAfterUnlock = targetView;
+      const modal = document.getElementById('devUnlockModal');
+      const input = document.getElementById('modalDevCodeInput');
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input && input.focus(), 60);
+      }
+    }
+
+    function closeDevUnlockModal() {
+      pendingTargetViewAfterUnlock = null;
+      const modal = document.getElementById('devUnlockModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleDevLockHeaderClick() {
+      if (isDeveloperVaultUnlocked) {
+        lockDeveloperVault();
+      } else {
+        openDevUnlockModal(null);
+      }
+    }
+
+    async function submitDeveloperUnlock(e, inputId, shakeTargetId) {
+      e.preventDefault();
+      const input = document.getElementById(inputId);
+      const shakeBox = document.getElementById(shakeTargetId);
+      if (!input) return;
+
+      const candidate = input.value.trim();
+      if (!candidate) return;
+
+      const digest = await sha256Hex(candidate);
+      if (digest === DEV_UNLOCK_SHA256_HASH) {
+        isDeveloperVaultUnlocked = true;
+        try {
+          sessionStorage.setItem(DEV_SESSION_STORAGE_KEY, 'true');
+        } catch (err) {}
+        input.value = '';
+        const targetAfter = pendingTargetViewAfterUnlock;
+        closeDevUnlockModal();
+        syncDeveloperLockUI();
+        playWinChime();
+        showToast('Developer Vault Unlocked! All games are now accessible.', 'success');
+        if (targetAfter && targetAfter !== 'hub') {
+          navigateTo(targetAfter);
+        }
+      } else {
+        playTone(190, 'sawtooth', 0.24, 0.16);
+        showToast('Invalid developer passcode. Access denied.', 'error');
+        input.value = '';
+        input.focus();
+        if (shakeBox) {
+          shakeBox.classList.remove('animate-shake');
+          void shakeBox.offsetWidth;
+          shakeBox.classList.add('animate-shake');
+        }
+      }
+    }
+
+    function lockDeveloperVault() {
+      isDeveloperVaultUnlocked = false;
+      try {
+        sessionStorage.removeItem(DEV_SESSION_STORAGE_KEY);
+      } catch (e) {}
+      syncDeveloperLockUI();
+      if (currentView !== 'hub') {
+        navigateTo('hub');
+      }
+      playTone(340, 'sine', 0.12, 0.12);
+      showToast('Games Vault re-locked.', 'info');
+    }
+
     const STORAGE_KEY = 'game_vault_state_v4';
     const MAX_TEAMS_PER_GAME = 5;
     const BUILTIN_GAME_KEYS = ['jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'];
@@ -2387,6 +2334,14 @@
     // View Router
     let currentView = 'hub';
     function navigateTo(viewName) {
+      // Enforce Developer Lock before opening any game view
+      if (viewName !== 'hub' && !isDeveloperVaultUnlocked) {
+        playTone(230, 'sawtooth', 0.14, 0.12);
+        showToast('Games are locked! Enter the developer passcode to unlock.', 'error');
+        openDevUnlockModal(viewName);
+        return;
+      }
+
       currentView = viewName;
       ['hub', 'jeopardy', 'wheel', 'unscramble', 'boardrace', 'scavenger'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -2397,24 +2352,39 @@
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.dataset.nav === viewName;
         btn.className = active
-          ? 'nav-pill px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shadow'
-          : 'nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition-all';
+          ? 'nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shadow'
+          : 'nav-pill game-nav-pill px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition-all';
+        if (btn.dataset.nav === 'hub') {
+          btn.classList.remove('game-nav-pill');
+        }
       });
+      syncDeveloperLockUI();
 
-      // Show "Library" back button when inside a game
+      // Toggle Back to Library button
       const backBtn = document.getElementById('backToHubBtn');
-      if (viewName === 'hub') {
-        backBtn.classList.add('hidden');
-        backBtn.classList.remove('flex');
-      } else {
-        backBtn.classList.remove('hidden');
-        backBtn.classList.add('flex');
+      if (backBtn) {
+        if (viewName === 'hub') {
+          backBtn.classList.add('hidden');
+          backBtn.classList.remove('inline-flex');
+        } else {
+          backBtn.classList.remove('hidden');
+          backBtn.classList.add('inline-flex');
+        }
       }
 
-      if (viewName === 'wheel') {
+      if (viewName === 'jeopardy') {
+        renderTeamPanel('jeopardy');
+      } else if (viewName === 'wheel') {
+        renderTeamPanel('wheel');
         resizeWheelCanvas();
-      }
-      if (viewName === 'scavenger') {
+      } else if (viewName === 'unscramble') {
+        renderTeamPanel('unscramble');
+        syncGameSpecificTeamUI('unscramble');
+      } else if (viewName === 'boardrace') {
+        renderTeamPanel('boardrace');
+        renderBoardRaceGrid();
+        syncGameSpecificTeamUI('boardrace');
+      } else if (viewName === 'scavenger') {
         renderTeamPanel('scavenger');
         renderScavengerView();
       }
@@ -2873,6 +2843,10 @@
 
     /* --- CUSTOM GAME BOOKMARK MODAL --- */
     function openAddGameModal() {
+      if (!isDeveloperVaultUnlocked) {
+        openDevUnlockModal(null);
+        return;
+      }
       const modal = document.getElementById('addGameModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5782,6 +5756,7 @@
        10. BOOTSTRAP APPLICATION ON LOAD
        ======================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      initDeveloperLockState();
       loadAppState();
       initJeopardy();
       initWheel();
