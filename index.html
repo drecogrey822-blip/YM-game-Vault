@@ -2256,6 +2256,12 @@
       }
       if (notify) {
         saveAppState();
+        if (typeof broadcastLiveHostSnapshot === 'function') {
+          broadcastLiveHostSnapshot();
+        }
+        if (typeof renderLiveHostLobbyUI === 'function' && typeof liveRoomState !== 'undefined' && liveRoomState.role === 'host') {
+          renderLiveHostLobbyUI();
+        }
         playTone(580, 'sine', 0.07, 0.09);
         showToast(`Theme switched to ${meta.fullName}`, 'info');
       }
@@ -5447,6 +5453,9 @@
     function buildLiveJoinUrl(pin) {
       const url = new URL(window.location.href.split('?')[0]);
       url.searchParams.set('room', pin);
+      if (appState.theme) {
+        url.searchParams.set('theme', appState.theme);
+      }
       const cfg = window.LiveSyncBackend?.activeConfig;
       if (cfg && cfg.provider === 'supabase' && cfg.url && cfg.anonKey) {
         try {
@@ -5602,6 +5611,7 @@
 
       const snapshot = {
         pin: liveRoomState.pin,
+        theme: appState.theme || 'sunset-cream',
         currentView,
         teams: teamState.teams.map((t, idx) => ({
           id: t.id,
@@ -5883,6 +5893,10 @@
     function handlePlayerRoomUpdate(snapshot) {
       if (liveRoomState.role !== 'player' || !snapshot) return;
       liveRoomState.remoteHostSnapshot = snapshot;
+
+      if (snapshot.theme && APP_THEMES[snapshot.theme] && appState.theme !== snapshot.theme) {
+        applyAppTheme(snapshot.theme, false);
+      }
 
       const myTeam = snapshot.teams && snapshot.teams[liveRoomState.teamIndex];
       if (myTeam) {
@@ -6313,6 +6327,11 @@
     window.addEventListener('DOMContentLoaded', () => {
       initDeveloperLockState();
       loadAppState();
+      const initialParams = new URLSearchParams(window.location.search);
+      const urlTheme = initialParams.get('theme');
+      if (urlTheme && APP_THEMES[urlTheme]) {
+        applyAppTheme(urlTheme, false);
+      }
       initJeopardy();
       initWheel();
       initUnscramble();
